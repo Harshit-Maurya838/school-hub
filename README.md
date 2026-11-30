@@ -212,6 +212,7 @@ SchoolManagement/
 │   ├── bootstrap-super-admin.ts     # Platform super administrator setup
 │   ├── bootstrap-first-school.ts    # First tenant school provisioner
 │   └── seed-mock-data.ts            # Realistic multi-tenant mock data seeder
+├── public/                          # Static files, PWA icons, sw.js (offline page only; never caches signed-in data)
 ├── src/
 │   ├── app/                         # Next.js App Router (Pages, Layouts, Route Handlers)
 │   │   ├── (auth)/                  # Public auth pages (/auth sign-in + registration, /forget-password)
