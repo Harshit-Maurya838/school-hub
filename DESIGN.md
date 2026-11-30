@@ -287,7 +287,7 @@ Landing page only (the book's ramp, every line on the 32px rule):
 
 ## Layout
 
-The app shell is a fixed left sidebar (256px, collapsing to 80px on desktop, off-canvas below `md`) beside a top header and a centered main column capped at `max-w-7xl` (1280px). The main column's padding steps from 16px to 24px to 32px across `sm` and `lg` and leaves 96px of bottom space; sections stack with a 24px gap.
+The app shell is a fixed left sidebar (256px, collapsing to 72px on desktop, off-canvas below `md`) beside a top header and a centered main column capped at `max-w-7xl` (1280px). The main column's padding steps from 16px to 24px to 32px across `sm` and `lg` and leaves 96px of bottom space; sections stack with a 24px gap.
 
 Spacing follows a 4px grid. Controls use 8px vertical by 14–16px horizontal padding; cards use 20px; modals use 24px with a 16px header band; table cells use 12–14px vertical by 16–20px horizontal. Gaps within rows are 6–12px.
 
@@ -353,8 +353,8 @@ Firm and quiet: solid, compact, no flourish.
 
 ### Navigation
 
-- **Sidebar:** white with a right hairline. The brand block sits in a 64px header. Items use 14px text with 20px Lucide icons (1.75 stroke, 2.2 when active).
-- **States:** inactive items are Ink Muted; hover adds a Canvas tint. The active item gets a Register Green Wash background, Register Green Deep text and a 6px green pill bar on the trailing edge.
+- **Sidebar:** white with a right hairline. A 52px toolbar holds the menu toggle, back/forward and the colour palette; the brand block sits in a 64px footer. Rows are 42px with hairline dividers, 14px text and 16px Lucide icons (1.9 stroke); a heavier double rule, not a label, separates groups.
+- **States:** inactive rows are slate-700; hover adds a Canvas tint. The active row gets the chosen palette tint (slate by default), slate-900 semibold text and a 4px slate-900 bar on the trailing edge. The palette (`school-theme.ts`) tints only the active row and the page canvas.
 - **Mobile:** the sidebar slides in over a dimmed backdrop. Collapsed desktop mode shows icons with tooltips.
 
 ### Tables

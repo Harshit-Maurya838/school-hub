@@ -82,6 +82,21 @@ const HI: Record<string, string> = {
   "Expand Sidebar": "साइडबार फैलाएँ",
   "Collapse Sidebar": "साइडबार छोटा करें",
   "Close menu": "मेनू बंद करें",
+  "Go back": "पीछे जाएँ",
+  "Go forward": "आगे जाएँ",
+  Back: "पीछे",
+  Fwd: "आगे",
+  "Choose colour": "रंग चुनें",
+  Slate: "स्लेटी",
+  Orange: "नारंगी",
+  Blue: "नीला",
+  Emerald: "पन्ना",
+  Rose: "गुलाबी",
+  Violet: "बैंगनी",
+  Amber: "अंबर",
+  Cyan: "फ़िरोज़ी",
+  Ink: "स्याही",
+  Cream: "क्रीम",
 };
 
 const DICTIONARIES: Record<LanguageCode, Record<string, string>> = { en: {}, hi: HI };

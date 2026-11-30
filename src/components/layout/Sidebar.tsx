@@ -1,28 +1,35 @@
 "use client";
 
-import React, { useState, useEffect, useTransition } from "react";
+import React, { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  LayoutDashboard,
-  Users,
-  CreditCard,
-  UserCheck,
+  Award,
   BookOpen,
-  CalendarCheck2,
-  GraduationCap,
-  Settings,
+  CalendarCheck,
+  CalendarDays,
   ChevronLeft,
   ChevronRight,
-  CalendarDays,
-  X,
+  Contact,
+  LayoutGrid,
+  Menu,
+  Palette,
+  Settings,
   Shield,
+  Users,
+  Wallet,
+  X,
 } from "lucide-react";
 import { getRoleDisplayName } from "@/modules/auth/services/role-ui";
 import { BrandEmblem, BrandWordmark } from "@/components/common/Brand";
 import { useT } from "@/lib/i18n";
+import { focusRing, useDismiss } from "./topbar/TopBarWidgets";
+import { SCHOOL_THEMES, setSchoolTheme, useSchoolTheme } from "./school-theme";
 // Deep import: the module index also exports server services.
 import { AcademicSessionModal } from "@/modules/academics/components/AcademicSessionModal";
+
+const toolButtonClass = `cursor-pointer items-center justify-center rounded-lg p-1.5 text-slate-800 transition-colors hover:bg-slate-100 ${focusRing}`;
+const historyButtonClass = `flex flex-1 cursor-pointer items-center justify-center text-[11px] font-bold tracking-wide whitespace-nowrap text-slate-700 uppercase transition-colors hover:bg-slate-100 ${focusRing} focus-visible:ring-inset`;
 
 export interface SidebarProps {
   schoolSlug: string;
@@ -48,6 +55,12 @@ export function Sidebar({
   const [prevPathname, setPrevPathname] = useState(rawPathname);
   const [, startNavTransition] = useTransition();
   const [isSessionOpen, setIsSessionOpen] = useState(false);
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const paletteRef = useRef<HTMLDivElement>(null);
+  const closePalette = useCallback(() => setIsPaletteOpen(false), []);
+  useDismiss(paletteRef, isPaletteOpen, closePalette);
+  const theme = useSchoolTheme();
+  const showLabels = !isCollapsed || isMobileOpen;
 
   if (rawPathname !== prevPathname) {
     setPrevPathname(rawPathname);
@@ -66,7 +79,7 @@ export function Sidebar({
     {
       id: "dashboard",
       label: "School Dashboard",
-      icon: LayoutDashboard,
+      icon: LayoutGrid,
       href: `/school/${schoolSlug}`,
       roles: ["SUPER_ADMIN", "SCHOOL_ADMIN", "TEACHER", "ACCOUNTANT", "PARENT", "STUDENT"],
       isActive:
@@ -85,7 +98,7 @@ export function Sidebar({
     {
       id: "attendance",
       label: isTeacher ? "Take Attendance" : "Daily Attendance",
-      icon: CalendarCheck2,
+      icon: CalendarCheck,
       href: `/school/${schoolSlug}/attendance`,
       roles: ["SUPER_ADMIN", "SCHOOL_ADMIN", "TEACHER"],
       isActive: pathname.startsWith(`/school/${schoolSlug}/attendance`),
@@ -115,7 +128,7 @@ export function Sidebar({
     {
       id: "staff",
       label: "Staff Directory",
-      icon: UserCheck,
+      icon: Contact,
       href: `/school/${schoolSlug}/staff`,
       roles: ["SUPER_ADMIN", "SCHOOL_ADMIN"],
       isActive: pathname.startsWith(`/school/${schoolSlug}/staff`),
@@ -123,7 +136,7 @@ export function Sidebar({
     {
       id: "fees",
       label: "Fees Management",
-      icon: CreditCard,
+      icon: Wallet,
       href: `/school/${schoolSlug}/fees`,
       roles: ["SUPER_ADMIN", "SCHOOL_ADMIN", "ACCOUNTANT"],
       isActive: pathname.startsWith(`/school/${schoolSlug}/fees`),
@@ -136,7 +149,7 @@ export function Sidebar({
     {
       id: "exams",
       label: isTeacher ? "Marks & Exams" : "Exam & Results",
-      icon: GraduationCap,
+      icon: Award,
       href: `/school/${schoolSlug}/exams`,
       roles: ["SUPER_ADMIN", "SCHOOL_ADMIN", "TEACHER"],
       isActive: pathname.startsWith(`/school/${schoolSlug}/exams`),
@@ -173,55 +186,58 @@ export function Sidebar({
     accessibleHrefs.forEach((href) => router.prefetch(href));
   }, [router, schoolSlug]);
 
-  const renderNavItem = (item: {
-    id: string;
-    label: string;
-    icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-    href: string;
-    isActive: boolean;
-  }) => {
-    const Icon = item.icon;
+  const rowClass = (isActive = false) =>
+    `relative flex w-full cursor-pointer items-center gap-3 border-b px-3 text-left text-sm transition-colors duration-150 focus-visible:ring-inset ${focusRing} ${
+      isActive
+        ? `${theme.active} border-transparent font-semibold text-slate-900`
+        : "border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+    } ${isCollapsed ? "h-10.5 md:h-10 md:justify-center" : "h-10.5"}`;
 
-    return (
-      <Link
-        key={item.id}
-        href={item.href}
-        prefetch={true}
-        onMouseEnter={() => router.prefetch(item.href)}
-        onTouchStart={() => router.prefetch(item.href)}
-        onClick={() => {
-          startNavTransition(() => {
-            setPendingHref(item.href);
-          });
-          setIsMobileOpen?.(false);
-        }}
-        title={isCollapsed ? t(item.label) : undefined}
-        aria-current={item.isActive ? "page" : undefined}
-        className={`group relative flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:outline-none ${
-          item.isActive
-            ? "bg-emerald-50 font-semibold text-emerald-800"
-            : "text-slate-600 hover:bg-slate-100/70 hover:text-slate-900"
-        } ${isCollapsed ? "md:justify-center md:px-2" : ""}`}
-      >
-        <Icon
-          className={`h-5 w-5 shrink-0 transition-colors ${
-            item.isActive ? "text-emerald-700" : "text-slate-500 group-hover:text-slate-700"
-          }`}
-          strokeWidth={item.isActive ? 2.2 : 1.75}
+  const renderRowContent = (
+    Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>,
+    label: string,
+    isActive = false
+  ) => (
+    <>
+      <Icon
+        className={`h-4 w-4 shrink-0 ${isActive ? "text-slate-900" : "text-slate-500"}`}
+        strokeWidth={1.9}
+        aria-hidden="true"
+      />
+      {showLabels && <span className="flex-1 truncate">{t(label)}</span>}
+      {isActive && (
+        <span
+          className="absolute top-0 right-0 -bottom-px w-1 rounded-l-sm bg-slate-900"
           aria-hidden="true"
         />
+      )}
+    </>
+  );
 
-        {(!isCollapsed || isMobileOpen) && (
-          <span className="flex-1 truncate text-left">{t(item.label)}</span>
-        )}
+  const renderNavItem = (item: (typeof allMainModules)[number]) => (
+    <Link
+      key={item.id}
+      href={item.href}
+      prefetch={true}
+      onMouseEnter={() => router.prefetch(item.href)}
+      onTouchStart={() => router.prefetch(item.href)}
+      onClick={() => {
+        startNavTransition(() => {
+          setPendingHref(item.href);
+        });
+        setIsMobileOpen?.(false);
+      }}
+      title={showLabels ? undefined : t(item.label)}
+      aria-current={item.isActive ? "page" : undefined}
+      className={rowClass(item.isActive)}
+    >
+      {renderRowContent(item.icon, item.label, item.isActive)}
+    </Link>
+  );
 
-        {/* Active Pill Bar */}
-        {item.isActive && (!isCollapsed || isMobileOpen) && (
-          <span className="h-4 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
-        )}
-      </Link>
-    );
-  };
+  // A double rule opens every group after the first.
+  const groupClass =
+    "not-first:mt-0.5 not-first:border-t-2 not-first:border-slate-300 not-first:[&>:first-child:not([aria-current])]:border-slate-300";
 
   return (
     <>
@@ -235,123 +251,173 @@ export function Sidebar({
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-16 left-0 z-30 flex h-[calc(100dvh-4rem)] flex-col border-r border-slate-200/80 bg-white transition-all duration-300 ease-in-out ${
-          isCollapsed ? "w-64 md:w-20" : "w-64"
+        className={`fixed top-16 left-0 z-30 flex h-[calc(100dvh-4rem)] flex-col border-r border-slate-200 bg-white transition-all duration-300 ease-in-out ${
+          isCollapsed ? "w-64 md:w-18" : "w-64"
         } ${isMobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}
       >
-        {/* Sidebar toolbar: collapse (desktop only) */}
+        {/* Toolbar: menu toggle, history, palette */}
         <div
-          className={`hidden items-center justify-end gap-2 border-b border-slate-100 p-3 md:flex ${
-            isCollapsed && !isMobileOpen ? "md:flex-col" : ""
+          className={`relative flex shrink-0 items-center border-b border-slate-200 px-2.5 ${
+            showLabels ? "h-13 justify-between gap-2" : "flex-col gap-2 py-2.5"
           }`}
+          ref={paletteRef}
         >
-          {/* Collapse Button (Desktop) */}
           <button
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className="hidden cursor-pointer items-center justify-center rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:outline-none md:flex"
+            onClick={() => {
+              closePalette();
+              setIsCollapsed(!isCollapsed);
+            }}
+            className={`hidden md:flex ${toolButtonClass}`}
             aria-label={t(isCollapsed ? "Expand Sidebar" : "Collapse Sidebar")}
+            aria-expanded={!isCollapsed}
             type="button"
           >
-            {isCollapsed ? (
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            )}
+            <Menu className="h-4.5 w-4.5" aria-hidden="true" />
           </button>
-
-          {/* Close Button (Mobile) */}
           <button
             onClick={() => setIsMobileOpen?.(false)}
-            className="cursor-pointer rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:outline-none md:hidden"
+            className={`flex md:hidden ${toolButtonClass}`}
             aria-label={t("Close menu")}
             type="button"
           >
-            <X className="h-5 w-5" aria-hidden="true" />
+            <X className="h-4.5 w-4.5" aria-hidden="true" />
           </button>
+
+          <div
+            className={`flex divide-x divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-slate-50 ${
+              showLabels ? "h-8 w-39" : "h-7 w-full"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className={historyButtonClass}
+              aria-label={t("Go back")}
+              title={t("Go back")}
+            >
+              {showLabels ? (
+                <>&lt;&nbsp; {t("Back")}</>
+              ) : (
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => router.forward()}
+              className={historyButtonClass}
+              aria-label={t("Go forward")}
+              title={t("Go forward")}
+            >
+              {showLabels ? (
+                <>{t("Fwd")} &nbsp;&gt;</>
+              ) : (
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
+          {showLabels && (
+            <button
+              type="button"
+              onClick={() => setIsPaletteOpen((open) => !open)}
+              className={`flex ${toolButtonClass}`}
+              aria-label={t("Choose colour")}
+              title={t("Choose colour")}
+              aria-expanded={isPaletteOpen}
+              aria-controls="sidebar-palette"
+            >
+              <Palette className="h-4.5 w-4.5" aria-hidden="true" />
+            </button>
+          )}
+
+          {showLabels && isPaletteOpen && (
+            <div
+              id="sidebar-palette"
+              role="group"
+              aria-label={t("Choose colour")}
+              className="absolute top-full right-2.5 z-10 -mt-1 grid grid-cols-5 gap-2.5 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl"
+            >
+              {SCHOOL_THEMES.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setSchoolTheme(option)}
+                  aria-label={t(option.label)}
+                  title={t(option.label)}
+                  aria-pressed={option.id === theme.id}
+                  className={`h-7 w-7 cursor-pointer rounded-full border border-slate-900/10 ring-offset-2 ${option.swatch} ${
+                    option.id === theme.id ? "ring-2 ring-slate-900" : ""
+                  } ${focusRing}`}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Nav Content */}
-        <div className="flex-1 space-y-6 overflow-y-auto px-3 py-3">
+        <div className="flex-1 overflow-y-auto px-2.5 py-2">
           {/* Platform Admin Console Shortcut */}
           {isSuperAdmin && (
-            <div>
+            <div className={groupClass}>
               <Link
                 href="/platform"
                 onClick={() => setIsMobileOpen?.(false)}
-                className={`group flex w-full items-center gap-3 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100/70 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:outline-none ${
-                  isCollapsed ? "md:justify-center md:px-2" : ""
-                }`}
-                title={isCollapsed ? t("Platform Console") : undefined}
+                className={rowClass()}
+                title={showLabels ? undefined : t("Platform Console")}
               >
-                <Shield className="h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />
-                {(!isCollapsed || isMobileOpen) && (
-                  <span className="flex-1 truncate">{t("Platform Console")}</span>
-                )}
+                {renderRowContent(Shield, "Platform Console")}
               </Link>
             </div>
           )}
 
-          {/* Main Modules */}
-          <div>
-            {(!isCollapsed || isMobileOpen) && (
-              <p className="mb-2 px-3 text-[11px] font-bold tracking-wider text-slate-500 uppercase">
-                {t(isTeacher ? "Teaching Desk" : isAccountant ? "Accounts Desk" : "Main Modules")}
-              </p>
+          <nav
+            className={groupClass}
+            aria-label={t(
+              isTeacher ? "Teaching Desk" : isAccountant ? "Accounts Desk" : "Main Modules"
             )}
-            <nav className="space-y-1">{mainModules.map(renderNavItem)}</nav>
-          </div>
+          >
+            {mainModules.map(renderNavItem)}
+          </nav>
 
-          {/* Exam & Results */}
           {examModules.length > 0 && (
-            <div>
-              {(!isCollapsed || isMobileOpen) && (
-                <p className="mb-2 px-3 text-[11px] font-bold tracking-wider text-slate-500 uppercase">
-                  {t("Exam & Results")}
-                </p>
-              )}
-              <nav className="space-y-1">{examModules.map(renderNavItem)}</nav>
+            <nav className={groupClass} aria-label={t("Exam & Results")}>
+              {examModules.map(renderNavItem)}
+            </nav>
+          )}
+
+          {canManageSessions && (
+            <div className={groupClass}>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSessionOpen(true);
+                  setIsMobileOpen?.(false);
+                }}
+                title={showLabels ? undefined : t("Academic Session")}
+                aria-haspopup="dialog"
+                className={rowClass()}
+              >
+                {renderRowContent(CalendarDays, "Academic Session")}
+              </button>
             </div>
           )}
         </div>
 
         {/* Sidebar Footer */}
-        <div className="space-y-2 border-t border-slate-100 bg-slate-50/50 p-3">
-          {canManageSessions && (
-            <button
-              type="button"
-              onClick={() => {
-                setIsSessionOpen(true);
-                setIsMobileOpen?.(false);
-              }}
-              title={isCollapsed ? t("Academic Session") : undefined}
-              aria-haspopup="dialog"
-              className={`group flex w-full cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100/70 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:outline-none ${
-                isCollapsed ? "md:justify-center md:px-2" : ""
-              }`}
-            >
-              <CalendarDays
-                className="h-5 w-5 shrink-0 text-slate-500 group-hover:text-slate-700"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              {(!isCollapsed || isMobileOpen) && (
-                <span className="flex-1 truncate text-left">{t("Academic Session")}</span>
-              )}
-            </button>
-          )}
+        <div className="shrink-0 border-t border-slate-200 px-2.5">
           <Link
             href={`/school/${schoolSlug}`}
             aria-label="Academix AI dashboard"
             onClick={() => setIsMobileOpen?.(false)}
-            className={`flex items-center gap-2.5 rounded-xl focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:outline-none ${
-              isCollapsed && !isMobileOpen ? "md:justify-center" : ""
+            className={`flex h-16 items-center gap-3 rounded-lg focus-visible:ring-inset ${focusRing} ${
+              showLabels ? "px-1.5" : "justify-center"
             }`}
           >
             <BrandEmblem />
-            {(!isCollapsed || isMobileOpen) && (
-              <span className="flex flex-col">
+            {showLabels && (
+              <span className="flex min-w-0 flex-col">
                 <BrandWordmark />
-                <span className="mt-0.5 text-[10px] font-medium text-slate-500">
+                <span className="mt-1 truncate text-[11px] font-medium text-slate-500">
                   © 2026 · {roleName}
                 </span>
               </span>

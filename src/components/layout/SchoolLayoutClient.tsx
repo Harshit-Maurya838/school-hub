@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
+import { useSchoolTheme } from "./school-theme";
 import { GlobalSearchModal } from "../common/GlobalSearchModal";
 import type { ManagementContact } from "./topbar/ProfileMenu";
 
@@ -36,9 +37,10 @@ export function SchoolLayoutClient({
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const theme = useSchoolTheme();
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] font-sans text-slate-800 antialiased">
+    <div className={`min-h-screen ${theme.page} font-sans text-slate-800 antialiased`}>
       {/* 1. Full-width top bar */}
       <Header
         schoolSlug={schoolSlug}
@@ -68,7 +70,7 @@ export function SchoolLayoutClient({
       {/* 3. Page content */}
       <div
         className={`flex min-w-0 flex-col pt-16 transition-[margin] duration-300 ease-in-out ${
-          isSidebarCollapsed ? "md:ml-20" : "md:ml-64"
+          isSidebarCollapsed ? "md:ml-18" : "md:ml-64"
         }`}
       >
         <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 pb-24 sm:p-6 lg:p-8">
