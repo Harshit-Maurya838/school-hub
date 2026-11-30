@@ -126,8 +126,9 @@
 @theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-digits), var(--font-geist-sans);
+  --font-mono: var(--font-digits), var(--font-geist-mono);
+  --font-mono--font-feature-settings: "tnum";
 
   --color-brand-50: #f0fdf4;
   --color-brand-100: #dcfce7;
@@ -168,7 +169,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-digits), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {

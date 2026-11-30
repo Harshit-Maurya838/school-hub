@@ -1,9 +1,15 @@
 "use client";
 
 import React, { useCallback, useRef, useState } from "react";
-import { ChevronDown, Landmark, Mail, Phone, Shield } from "lucide-react";
+import { ChevronDown, Landmark, Mail, Phone, Shield, User } from "lucide-react";
 import { getRoleDisplayName, getRoleTheme } from "@/modules/auth/services/role-ui";
-import { focusRing, useDismiss } from "./TopBarWidgets";
+import {
+  StableText,
+  captionClass,
+  columnButtonClass,
+  focusRing,
+  useDismiss,
+} from "./TopBarWidgets";
 import { useT } from "@/lib/i18n";
 
 export interface ManagementContact {
@@ -59,27 +65,23 @@ export function ProfileMenu({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`flex h-9 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white py-1 pr-2 pl-1 transition-colors hover:border-slate-300 hover:bg-slate-50 ${focusRing}`}
+        className={`${columnButtonClass} flex items-start text-left`}
         aria-label={`Account menu for ${userName}`}
         aria-expanded={open}
         aria-controls="topbar-profile-menu"
       >
-        <span
-          className={`flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-tr text-[11px] font-bold text-white ${roleTheme.avatarBg}`}
-          aria-hidden="true"
-        >
-          {initials}
+        <span className={`hidden items-center gap-1.5 lg:flex ${captionClass}`}>
+          <StableText text={getRoleDisplayName(userRole)} />
+          <User className="h-3.5 w-3.5" aria-hidden="true" />
         </span>
-        <span className="hidden max-w-[140px] flex-col text-left leading-none lg:flex">
-          <span className="truncate text-xs font-bold text-slate-800">{userName}</span>
-          <span className={`mt-0.5 truncate text-[10px] font-bold ${roleTheme.badgeText}`}>
-            {roleName}
-          </span>
+        <span className="flex items-center gap-1 text-[13px] font-semibold text-slate-900">
+          <span className="hidden max-w-36 truncate lg:block">{userName}</span>
+          <User className="h-5 w-5 lg:hidden" aria-hidden="true" />
+          <ChevronDown
+            className={`h-3.5 w-3.5 shrink-0 text-slate-500 transition-transform ${open ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
         </span>
-        <ChevronDown
-          className={`h-3.5 w-3.5 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`}
-          aria-hidden="true"
-        />
       </button>
 
       {open && (

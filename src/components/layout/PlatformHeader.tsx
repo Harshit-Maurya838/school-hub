@@ -3,7 +3,14 @@
 import React from "react";
 import Link from "next/link";
 import { BrandEmblem } from "@/components/common/Brand";
-import { CalendarTool, LanguageTool, LogoutIconButton, focusRing } from "./topbar/TopBarWidgets";
+import {
+  CalendarTool,
+  FullscreenButton,
+  LanguageTool,
+  LogoutIconButton,
+  ToolDivider,
+  focusRing,
+} from "./topbar/TopBarWidgets";
 import { ProfileMenu } from "./topbar/ProfileMenu";
 
 export interface PlatformHeaderProps {
@@ -28,8 +35,12 @@ export function PlatformHeader({ userName, userEmail, userRole }: PlatformHeader
 
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <CalendarTool className="hidden sm:block" />
+        <ToolDivider />
         <LanguageTool />
+        <ToolDivider />
         <ProfileMenu userName={userName} userEmail={userEmail} userRole={userRole} />
+        <ToolDivider />
+        <FullscreenButton />
         <LogoutIconButton />
       </div>
     </header>

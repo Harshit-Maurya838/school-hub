@@ -2,13 +2,15 @@
 
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { LANGUAGES, setLanguage, useT } from "@/lib/i18n";
+import { LANGUAGES, setLanguage, translate, useT } from "@/lib/i18n";
 import {
   CalendarDays,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Loader2,
+  Maximize,
+  Minimize,
   Power,
   X,
 } from "lucide-react";
@@ -20,7 +22,42 @@ import {
 export const focusRing =
   "focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:outline-none";
 
-export const toolButtonClass = `inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 ${focusRing}`;
+/** Borderless two-line top-bar column: small grey caption over a bold value. */
+export const columnButtonClass = `cursor-pointer flex-col rounded-lg px-1.5 py-1 leading-tight transition-colors hover:bg-slate-50 ${focusRing}`;
+export const captionClass = "text-[11px] font-medium text-slate-500";
+
+export function ToolDivider({ className = "hidden sm:block" }: { className?: string }) {
+  return <span className={`h-7 w-px shrink-0 bg-slate-200 ${className}`} aria-hidden="true" />;
+}
+
+/** Stacks every language's version in one cell, so switching language never changes the width. */
+export function PerLanguage({
+  className = "whitespace-nowrap",
+  children,
+}: {
+  className?: string;
+  children: (language: (typeof LANGUAGES)[number]) => React.ReactNode;
+}) {
+  const { language } = useT();
+  return (
+    <span className="grid min-w-0">
+      {LANGUAGES.map((l) => (
+        <span
+          key={l.code}
+          lang={l.code} // also pins the fallback font, so widths match in both languages
+          aria-hidden={l.code !== language}
+          className={`col-start-1 row-start-1 ${className} ${l.code === language ? "" : "invisible"}`}
+        >
+          {children(l)}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+export function StableText({ text }: { text: string }) {
+  return <PerLanguage>{(l) => translate(text, l.code)}</PerLanguage>;
+}
 
 /** Closes a popover on outside pointer-down or Escape. */
 export function useDismiss(
@@ -50,8 +87,7 @@ interface ToolPopoverProps {
   label: string;
   title: string;
   icon: React.ComponentType<{ className?: string }>;
-  /** Visible trigger text; hidden on narrow screens. */
-  triggerText?: React.ReactNode;
+  trigger: React.ReactNode;
   className?: string;
   panelClassName?: string;
   children: (close: () => void) => React.ReactNode;
@@ -63,7 +99,7 @@ export function ToolPopover({
   label,
   title,
   icon: Icon,
-  triggerText,
+  trigger,
   className = "",
   panelClassName = "w-72",
   children,
@@ -78,17 +114,12 @@ export function ToolPopover({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={toolButtonClass}
+        className={`${columnButtonClass} flex items-end text-right`}
         aria-label={label}
         aria-expanded={open}
         aria-controls={id}
       >
-        <Icon className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-        {triggerText && <span className="hidden xl:inline">{triggerText}</span>}
-        <ChevronDown
-          className={`hidden h-3.5 w-3.5 text-slate-400 transition-transform xl:block ${open ? "rotate-180" : ""}`}
-          aria-hidden="true"
-        />
+        {trigger}
       </button>
 
       {open && (
@@ -224,15 +255,31 @@ function MonthGrid({ today }: { today: Date }) {
 export function CalendarTool({ className }: { className?: string }) {
   const { t, locale } = useT();
   const now = useCurrentMinute();
-  const triggerText = now && (
-    <span className="inline-flex flex-col items-start leading-tight">
-      <span className="text-sm font-bold text-slate-900">
-        {now.toLocaleDateString(locale, { day: "2-digit", month: "short", year: "numeric" })}
+  const trigger = (
+    <>
+      {now && (
+        <span className="hidden text-[13px] font-semibold whitespace-nowrap text-slate-900 xl:block">
+          <PerLanguage>
+            {(l) =>
+              now.toLocaleDateString(l.locale, {
+                weekday: "long",
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })
+            }
+          </PerLanguage>
+        </span>
+      )}
+      <span className="flex items-center gap-1.5">
+        {now && (
+          <span className="hidden text-xs text-slate-500 uppercase xl:inline">
+            {now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
+          </span>
+        )}
+        <CalendarDays className="h-5 w-5 text-indigo-600 xl:h-3.5 xl:w-3.5" aria-hidden="true" />
       </span>
-      <span className="font-mono text-[10px] text-slate-500">
-        {now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
-      </span>
-    </span>
+    </>
   );
 
   return (
@@ -241,7 +288,7 @@ export function CalendarTool({ className }: { className?: string }) {
       label={t("Open calendar")}
       title={t("Calendar")}
       icon={CalendarDays}
-      triggerText={triggerText}
+      trigger={trigger}
       className={className}
       panelClassName="w-80"
     >
@@ -272,17 +319,22 @@ export function LanguageTool({ className = "" }: { className?: string }) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label={`${t("Language")}: ${current.label}`}
+        aria-label={`${t("Language")}: ${current.native}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls="topbar-language"
-        className={`inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg px-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 ${focusRing}`}
+        className={`${columnButtonClass} flex items-start text-left`}
       >
-        {current.label}
-        <ChevronDown
-          className={`h-3.5 w-3.5 text-slate-500 transition-transform ${open ? "rotate-180" : ""}`}
-          aria-hidden="true"
-        />
+        <span className={`hidden sm:block ${captionClass}`}>
+          <StableText text="Language" />
+        </span>
+        <span className="flex items-center gap-1 text-[13px] font-semibold text-indigo-700">
+          <PerLanguage>{(l) => l.native}</PerLanguage>
+          <ChevronDown
+            className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
+        </span>
       </button>
 
       {open && (
@@ -299,6 +351,7 @@ export function LanguageTool({ className = "" }: { className?: string }) {
                 <button
                   type="button"
                   role="option"
+                  lang={l.code}
                   aria-selected={selected}
                   onClick={() => {
                     setLanguage(l.code);
@@ -308,7 +361,7 @@ export function LanguageTool({ className = "" }: { className?: string }) {
                     selected ? "bg-emerald-50 text-emerald-800" : "text-slate-700 hover:bg-slate-50"
                   }`}
                 >
-                  {l.label}
+                  {l.native}
                 </button>
               </li>
             );
@@ -316,6 +369,49 @@ export function LanguageTool({ className = "" }: { className?: string }) {
         </ul>
       )}
     </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Full screen
+// ---------------------------------------------------------------------------
+
+function subscribeFullscreen(callback: () => void) {
+  document.addEventListener("fullscreenchange", callback);
+  return () => document.removeEventListener("fullscreenchange", callback);
+}
+const isFullscreen = () => document.fullscreenElement !== null;
+const isFullscreenSupported = () => document.fullscreenEnabled ?? false;
+
+/** Toggles browser full screen; renders nothing where the browser does not allow it. */
+export function FullscreenButton() {
+  const { t } = useT();
+  const active = useSyncExternalStore(subscribeFullscreen, isFullscreen, () => false);
+  const supported = useSyncExternalStore(subscribeFullscreen, isFullscreenSupported, () => true);
+  if (!supported) return null;
+
+  const label = t(active ? "Exit full screen" : "Full screen");
+  const Icon = active ? Minimize : Maximize;
+
+  const toggle = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch (err) {
+      console.error("Unable to toggle full screen", err);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={label}
+      title={label}
+      className={`hidden shrink-0 cursor-pointer rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 sm:inline-flex ${focusRing}`}
+    >
+      <Icon className="h-5 w-5" aria-hidden="true" />
+    </button>
   );
 }
 
@@ -348,7 +444,9 @@ export function LogoutIconButton({ redirectTo = "/auth" }: { redirectTo?: string
       aria-label={t(loggingOut ? "Signing out" : "Logout")}
       className="inline-flex shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-rose-600 transition-colors hover:text-rose-700 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
     >
-      <span className="text-xs font-semibold underline underline-offset-2">{t("Logout")}</span>
+      <span className="text-xs font-semibold">
+        <StableText text="Logout" />
+      </span>
       {loggingOut ? (
         <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
       ) : (

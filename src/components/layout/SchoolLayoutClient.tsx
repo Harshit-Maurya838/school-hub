@@ -11,6 +11,7 @@ export interface SchoolLayoutClientProps {
   schoolName: string;
   schoolCode: string;
   udiseCode?: string | null;
+  medium?: string | null;
   management?: ManagementContact[];
   userName: string;
   userRole: string;
@@ -24,6 +25,7 @@ export function SchoolLayoutClient({
   schoolName,
   schoolCode,
   udiseCode,
+  medium,
   management = [],
   userName,
   userRole,
@@ -43,6 +45,7 @@ export function SchoolLayoutClient({
         schoolName={schoolName}
         schoolCode={schoolCode}
         udiseCode={udiseCode}
+        medium={medium}
         currentSession={currentSession}
         userName={userName}
         userRole={userRole}

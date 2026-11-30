@@ -12,6 +12,14 @@ import {
   type OtherLeader,
 } from "@/modules/onboarding";
 
+/** Short forms of INSTRUCTION_MEDIUMS that fit the top bar. */
+const MEDIUM_LABELS = {
+  ENGLISH: "English",
+  HINDI: "Hindi",
+  BILINGUAL: "English & Hindi",
+  URDU: "Urdu",
+} as const;
+
 interface SchoolLayoutProps {
   children: React.ReactNode;
   params: Promise<{
@@ -85,6 +93,7 @@ export default async function SchoolSlugLayout({ children, params }: SchoolLayou
       where: { schoolId: school.id },
       select: {
         udiseCode: true,
+        instructionMedium: true,
         hosDesignation: true,
         hosName: true,
         hosEmail: true,
@@ -136,6 +145,7 @@ export default async function SchoolSlugLayout({ children, params }: SchoolLayou
       schoolName={school.name}
       schoolCode={school.code}
       udiseCode={profile?.udiseCode}
+      medium={profile?.instructionMedium && MEDIUM_LABELS[profile.instructionMedium]}
       management={management}
       userName={user.name}
       userRole={user.role}

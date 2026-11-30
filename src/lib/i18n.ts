@@ -12,12 +12,16 @@ export type LanguageCode = (typeof LANGUAGES)[number]["code"];
 /** Hindi strings keyed by their English source text; a missing key falls back to English. */
 const HI: Record<string, string> = {
   // Top bar
-  "Search…": "खोजें…",
+  "Search students, staff, classes…": "विद्यार्थी, कर्मचारी, कक्षाएँ खोजें…",
   Search: "खोजें",
   Session: "सत्र",
-  "Current session:": "वर्तमान सत्र:",
-  "Current academic session": "वर्तमान शैक्षणिक सत्र",
-  "UDISE Code": "यू-डाइस कोड",
+  "U-DISE": "यू-डाइस",
+  Medium: "माध्यम",
+  English: "अंग्रेज़ी",
+  Hindi: "हिन्दी",
+  "English & Hindi": "अंग्रेज़ी और हिन्दी",
+  Urdu: "उर्दू",
+  "Not Configured": "दर्ज नहीं",
   "Not set": "दर्ज नहीं",
   "Open navigation menu": "नेविगेशन मेनू खोलें",
   "Open calendar": "कैलेंडर खोलें",
@@ -29,6 +33,8 @@ const HI: Record<string, string> = {
   "Choose language": "भाषा चुनें",
   "Sign out": "साइन आउट",
   Logout: "लॉग आउट",
+  "Full screen": "पूर्ण स्क्रीन",
+  "Exit full screen": "पूर्ण स्क्रीन से बाहर निकलें",
   "Signing out": "साइन आउट हो रहा है",
   // Profile menu
   Account: "खाता",
@@ -112,10 +118,12 @@ export function useLanguage(): LanguageCode {
   return useSyncExternalStore(subscribe, readLanguage, () => "en");
 }
 
+export const translate = (text: string, code: LanguageCode) => DICTIONARIES[code][text] ?? text;
+
 /** Returns `t(english)` for the current language, plus its locale for dates/numbers. */
 export function useT() {
   const language = useLanguage();
-  const t = useCallback((text: string) => DICTIONARIES[language][text] ?? text, [language]);
+  const t = useCallback((text: string) => translate(text, language), [language]);
   const locale = LANGUAGES.find((l) => l.code === language)?.locale ?? "en-IN";
   return { t, language, locale };
 }
