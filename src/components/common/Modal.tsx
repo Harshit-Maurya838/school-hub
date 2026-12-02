@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useId, useRef } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 export interface ModalProps {
@@ -68,7 +69,8 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = "max-w-2xl"
 
   if (!isOpen) return null;
 
-  return (
+  // Portal to <body>: an ancestor with backdrop-filter/transform (e.g. the top bar) would trap `fixed`.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4 sm:p-6">
       {/* Backdrop */}
       <div
@@ -107,7 +109,8 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = "max-w-2xl"
           {children}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { LANGUAGES, setLanguage, translate, useT } from "@/lib/i18n";
+import { Modal } from "@/components/common/Modal";
 import {
   CalendarDays,
   ChevronDown,
@@ -423,6 +424,7 @@ export function LogoutIconButton({ redirectTo = "/auth" }: { redirectTo?: string
   const router = useRouter();
   const { t } = useT();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -437,21 +439,50 @@ export function LogoutIconButton({ redirectTo = "/auth" }: { redirectTo?: string
   };
 
   return (
-    <button
-      type="button"
-      onClick={handleLogout}
-      disabled={loggingOut}
-      aria-label={t(loggingOut ? "Signing out" : "Logout")}
-      className="inline-flex shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-rose-600 transition-colors hover:text-rose-700 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-    >
-      <span className="text-xs font-semibold">
-        <StableText text="Logout" />
-      </span>
-      {loggingOut ? (
-        <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-      ) : (
-        <Power className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
-      )}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={() => setConfirming(true)}
+        disabled={loggingOut}
+        aria-label={t(loggingOut ? "Signing out" : "Logout")}
+        className="inline-flex shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-rose-600 transition-colors hover:text-rose-700 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <span className="text-xs font-semibold">
+          <StableText text="Logout" />
+        </span>
+        {loggingOut ? (
+          <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+        ) : (
+          <Power className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
+        )}
+      </button>
+      <Modal
+        isOpen={confirming}
+        onClose={() => !loggingOut && setConfirming(false)}
+        title={t("Sign out")}
+        maxWidth="max-w-sm"
+      >
+        <p className="text-sm text-slate-600">{t("Are you sure you want to sign out?")}</p>
+        <div className="mt-5 flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setConfirming(false)}
+            disabled={loggingOut}
+            className={`cursor-pointer rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-60 ${focusRing}`}
+          >
+            {t("Cancel")}
+          </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-60"
+          >
+            {loggingOut && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            {t(loggingOut ? "Signing out" : "Logout")}
+          </button>
+        </div>
+      </Modal>
+    </>
   );
 }

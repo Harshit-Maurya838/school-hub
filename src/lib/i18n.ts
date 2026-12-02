@@ -36,6 +36,8 @@ const HI: Record<string, string> = {
   "Full screen": "पूर्ण स्क्रीन",
   "Exit full screen": "पूर्ण स्क्रीन से बाहर निकलें",
   "Signing out": "साइन आउट हो रहा है",
+  "Are you sure you want to sign out?": "क्या आप वाकई साइन आउट करना चाहते हैं?",
+  Cancel: "रद्द करें",
   // Profile menu
   Account: "खाता",
   "School Management": "विद्यालय प्रबंधन",
