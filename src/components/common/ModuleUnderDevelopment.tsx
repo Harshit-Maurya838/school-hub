@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import { ArrowLeft, Clock, ShieldCheck, LucideIcon } from "lucide-react";
 
 interface ModuleUnderDevelopmentProps {

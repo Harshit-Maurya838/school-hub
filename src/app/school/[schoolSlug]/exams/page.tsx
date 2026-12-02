@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import { getAuthenticatedUser, getTeacherActiveAssignments } from "@/modules/auth";
 import { prisma } from "@/lib/prisma";
 import { ExamClient } from "@/modules/examinations";

@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import { LucideIcon } from "lucide-react";
 import { NumberRoll } from "@/components/hairline/number-roll";
 import { inrFormatOptions } from "@/lib/utils";

@@ -2,7 +2,7 @@
 
 import React, { useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import { LogIn, Mail } from "lucide-react";
 import { AuthPanelHeader, authPrimaryButtonClass } from "@/components/layout/PublicShell";
 import { Input } from "@/components/hairline/input";

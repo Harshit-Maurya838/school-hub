@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import { KeyRound, MailCheck } from "lucide-react";
 import { PublicShell, PublicSheetHeader } from "@/components/layout/PublicShell";
 import {

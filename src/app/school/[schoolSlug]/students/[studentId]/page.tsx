@@ -63,7 +63,7 @@ export default async function StudentDetailPage({ params }: PageProps) {
     const allowed = await canAccessStudent(user, studentId);
     if (!allowed) {
       const { Shield } = await import("lucide-react");
-      const Link = (await import("next/link")).default;
+      const Link = (await import("@/components/common/RouterLink")).default;
       return (
         <div className="flex min-h-[50vh] items-center justify-center p-4">
           <div className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-lg">

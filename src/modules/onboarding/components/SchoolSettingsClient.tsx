@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, FileText, Lock, LockOpen, PencilLine } from "lucide-react";
 import { Modal } from "@/components/common/Modal";
@@ -138,7 +138,6 @@ export function SchoolSettingsClient({
         aria-label="Profile actions"
         className="shadow-card flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6"
       >
-
         <div className="flex flex-wrap items-center gap-2.5">
           {mode === "edit" ? (
             <Link href={viewHref} className={secondaryButtonClass}>

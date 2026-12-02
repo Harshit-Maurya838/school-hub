@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import { useRouter } from "next/navigation";
 import {
   UserCheck,

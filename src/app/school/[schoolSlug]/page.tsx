@@ -1,5 +1,5 @@
 import { redirect, notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import type { LucideIcon } from "lucide-react";
 import {
   Users,

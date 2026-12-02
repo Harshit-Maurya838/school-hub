@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useTransition, useMemo } from "react";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import { usePathname, useRouter } from "next/navigation";
 import { LayoutGrid, Layers, Grid, AlertTriangle, GraduationCap } from "lucide-react";
 

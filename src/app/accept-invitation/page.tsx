@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useTransition, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import { TriangleAlert } from "lucide-react";
 import { PublicShell, PublicSheetHeader } from "@/components/layout/PublicShell";
 import {

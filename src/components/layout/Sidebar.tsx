@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Award,

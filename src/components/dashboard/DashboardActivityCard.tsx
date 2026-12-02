@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useId, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import { ListChecks, Cake, CheckCircle2, AlertTriangle, CircleDot, ArrowRight } from "lucide-react";
 
 export interface ReminderItem {

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import { useSearchParams } from "next/navigation";
 import { Search, Plus, Users, Phone, Eye, Archive, RotateCcw, AlertCircle } from "lucide-react";
 import { Badge } from "@/components/common/Badge";

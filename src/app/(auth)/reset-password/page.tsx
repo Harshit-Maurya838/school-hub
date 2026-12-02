@@ -1,7 +1,7 @@
 "use client";
 
 import React, { Suspense, useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import { useSearchParams } from "next/navigation";
 import { CircleCheck, TriangleAlert } from "lucide-react";
 import { PublicShell, PublicSheetHeader } from "@/components/layout/PublicShell";

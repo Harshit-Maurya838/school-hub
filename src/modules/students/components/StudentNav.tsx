@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import { usePathname, useRouter } from "next/navigation";
 import { Users, UserPlus, CalendarDays, Shield } from "lucide-react";
 import {

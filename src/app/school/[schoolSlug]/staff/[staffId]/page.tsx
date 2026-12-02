@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getTeacherProfile } from "@/modules/staff";
 import { TeacherProfileClient } from "@/modules/staff";
 import { Shield } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 
 interface Props {
   params: Promise<{

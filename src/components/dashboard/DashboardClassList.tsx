@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import { Search, Users, ChevronRight } from "lucide-react";
 import { EmptyState } from "@/components/hairline/empty-state";
 

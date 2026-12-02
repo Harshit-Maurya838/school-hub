@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import { CalendarDays, AlertCircle, CheckCircle2, ArrowRight, Plus, Trash2 } from "lucide-react";
 
 interface ClassOption {

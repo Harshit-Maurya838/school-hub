@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import { AlertTriangle, Building2, ChevronRight, Loader2, Lock, LockOpen } from "lucide-react";
 import { Badge, type BadgeProps } from "@/components/common/Badge";
 

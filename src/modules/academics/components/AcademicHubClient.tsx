@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/common/RouterLink";
 import { AcademicYearData } from "./AcademicSessionsClient";
 import { AcademicSetupReadiness } from "@/modules/onboarding";
 import {
