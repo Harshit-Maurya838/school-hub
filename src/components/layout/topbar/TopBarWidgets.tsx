@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Loader2,
+  LogOut,
   Maximize,
   Minimize,
   Power,
@@ -69,6 +70,8 @@ export function useDismiss(
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (e: PointerEvent) => {
+      // Clicks inside a modal opened from this popover (portaled to <body>) are not "outside".
+      if ((e.target as Element).closest?.('[aria-modal="true"]')) return;
       if (ref.current && !ref.current.contains(e.target as Node)) close();
     };
     const onKeyDown = (e: KeyboardEvent) => {
@@ -420,7 +423,14 @@ export function FullscreenButton() {
 // Logout
 // ---------------------------------------------------------------------------
 
-export function LogoutIconButton({ redirectTo = "/auth" }: { redirectTo?: string }) {
+export function LogoutIconButton({
+  redirectTo = "/auth",
+  variant = "icon",
+}: {
+  redirectTo?: string;
+  /** "inline": compact text link, used inside the profile menu. */
+  variant?: "icon" | "inline";
+}) {
   const router = useRouter();
   const { t } = useT();
   const [loggingOut, setLoggingOut] = useState(false);
@@ -440,22 +450,38 @@ export function LogoutIconButton({ redirectTo = "/auth" }: { redirectTo?: string
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setConfirming(true)}
-        disabled={loggingOut}
-        aria-label={t(loggingOut ? "Signing out" : "Logout")}
-        className="inline-flex shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-rose-600 transition-colors hover:text-rose-700 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        <span className="text-xs font-semibold">
-          <StableText text="Logout" />
-        </span>
-        {loggingOut ? (
-          <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-        ) : (
-          <Power className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
-        )}
-      </button>
+      {variant === "inline" ? (
+        <button
+          type="button"
+          onClick={() => setConfirming(true)}
+          disabled={loggingOut}
+          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-bold text-rose-600 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-60 ${focusRing}`}
+        >
+          {loggingOut ? (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+          )}
+          {t(loggingOut ? "Signing out" : "Logout")}
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setConfirming(true)}
+          disabled={loggingOut}
+          aria-label={t(loggingOut ? "Signing out" : "Logout")}
+          className="inline-flex shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-rose-600 transition-colors hover:text-rose-700 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <span className="text-xs font-semibold">
+            <StableText text="Logout" />
+          </span>
+          {loggingOut ? (
+            <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+          ) : (
+            <Power className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
+          )}
+        </button>
+      )}
       <Modal
         isOpen={confirming}
         onClose={() => !loggingOut && setConfirming(false)}

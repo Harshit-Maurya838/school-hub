@@ -18,7 +18,6 @@ import {
   CalendarTool,
   FullscreenButton,
   LanguageTool,
-  LogoutIconButton,
   PerLanguage,
   StableText,
   ToolDivider,
@@ -182,6 +181,7 @@ export function Header({
             userEmail={userEmail}
             userRole={userRole}
             management={management}
+            logoutRedirectTo={`/auth?callbackUrl=/school/${schoolSlug}`}
             actions={(close) => (
               <>
                 <p className="px-3 pt-1 pb-2 text-[11px] font-semibold text-emerald-800 lg:hidden">
@@ -240,7 +240,8 @@ export function Header({
 
           <ToolDivider />
           <FullscreenButton />
-          <LogoutIconButton redirectTo={`/auth?callbackUrl=/school/${schoolSlug}`} />
+          {/* Logout now lives in the profile menu (ProfileMenu). Re-add LogoutIconButton to the import to restore:
+<LogoutIconButton redirectTo={`/auth?callbackUrl=/school/${schoolSlug}`} /> */}
         </div>
       </header>
 

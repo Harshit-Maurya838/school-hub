@@ -7,7 +7,6 @@ import {
   CalendarTool,
   FullscreenButton,
   LanguageTool,
-  LogoutIconButton,
   ToolDivider,
   focusRing,
 } from "./topbar/TopBarWidgets";
@@ -41,7 +40,8 @@ export function PlatformHeader({ userName, userEmail, userRole }: PlatformHeader
         <ProfileMenu userName={userName} userEmail={userEmail} userRole={userRole} />
         <ToolDivider />
         <FullscreenButton />
-        <LogoutIconButton />
+        {/* Logout now lives in the profile menu (ProfileMenu). Re-add LogoutIconButton to the import to restore:
+<LogoutIconButton /> */}
       </div>
     </header>
   );

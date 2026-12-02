@@ -38,6 +38,10 @@ const HI: Record<string, string> = {
   "Signing out": "साइन आउट हो रहा है",
   "Are you sure you want to sign out?": "क्या आप वाकई साइन आउट करना चाहते हैं?",
   Cancel: "रद्द करें",
+  "Read Only": "केवल पढ़ने के लिए",
+  Photo: "फ़ोटो",
+  "My Account": "मेरा खाता",
+  "Coming soon": "जल्द आ रहा है",
   // Profile menu
   Account: "खाता",
   "School Management": "विद्यालय प्रबंधन",
