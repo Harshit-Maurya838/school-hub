@@ -108,7 +108,7 @@ export function Header({
           aria-label={t("Search")}
           aria-keyshortcuts={isApple ? "Meta+K" : "Control+K"}
           title={isApple ? "⌘K" : "Ctrl K"}
-          className={`ml-auto flex h-9 shrink-0 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm text-slate-500 transition-colors hover:bg-slate-50 lg:mx-auto lg:w-full lg:max-w-md lg:min-w-0 lg:shrink lg:border lg:border-slate-200 lg:bg-slate-50 lg:px-3 lg:hover:border-slate-300 ${focusRing}`}
+          className={`ml-auto flex h-9 shrink-0 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm text-slate-500 transition-colors hover:bg-slate-50 lg:mx-auto lg:w-full lg:max-w-sm lg:min-w-0 lg:shrink lg:border lg:border-slate-200 lg:bg-slate-50 lg:px-3 lg:hover:border-slate-300 ${focusRing}`}
         >
           <Search className="h-5 w-5 shrink-0 lg:h-4 lg:w-4" aria-hidden="true" />
           <span className="hidden truncate lg:inline">{t("Search students, staff, classes…")}</span>
