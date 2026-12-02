@@ -190,7 +190,7 @@ describe("Public school self-registration with email OTP", () => {
     assert.strictEqual(school.code, UDISE);
   });
 
-  it("blocks duplicate U-DISE codes and existing account emails", async () => {
+  it("blocks duplicate UDISE codes and existing account emails", async () => {
     const { rawOtp } = await requestSchoolRegistrationOtp(validForm());
     await verifySchoolRegistrationOtp({ email: EMAIL, otp: rawOtp });
 

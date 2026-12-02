@@ -199,7 +199,7 @@ export async function saveSchoolProfileStep(params: {
         select: { id: true },
       });
       if (udiseOwner) {
-        throw new ConflictError("This U-DISE code is already registered to another school");
+        throw new ConflictError("This UDISE code is already registered to another school");
       }
     }
 

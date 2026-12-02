@@ -211,7 +211,7 @@ describe("Master School Profile: step saves, validation, locking and isolation",
     assert.ok(audit, "profile update should be audited");
   });
 
-  it("rejects a U-DISE code already used by another school", async () => {
+  it("rejects a UDISE code already used by another school", async () => {
     const res = await saveStep(schoolB.slug, "identity", tokenAdminB, {
       ...validIdentity,
       name: "Profile School Beta",

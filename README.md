@@ -321,7 +321,7 @@ All internal and client APIs reside under `/api/v1/`:
 | Method | Route                                                     | Access                                          | Notes                                                                                                                                                                                |
 | :----- | :-------------------------------------------------------- | :---------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET`  | `/api/v1/school/[schoolSlug]/profile/master`              | School admin, teacher (own school), super admin | Full profile view with step completion and lock state.                                                                                                                               |
-| `PUT`  | `/api/v1/school/[schoolSlug]/profile/master/steps/[step]` | School admin (own school)                       | `step` is `identity`, `academic` or `leadership`. Returns `409 SCHOOL_PROFILE_LOCKED` while locked, `409` for a U-DISE code already used by another school, `422` for invalid input. |
+| `PUT`  | `/api/v1/school/[schoolSlug]/profile/master/steps/[step]` | School admin (own school)                       | `step` is `identity`, `academic` or `leadership`. Returns `409 SCHOOL_PROFILE_LOCKED` while locked, `409` for a UDISE code already used by another school, `422` for invalid input. |
 | `POST` | `/api/v1/school/[schoolSlug]/profile/master/lock`         | School admin (own school), super admin          | Body `{ "locked": boolean }`. Locking requires all three steps saved (`400 SETUP_PREREQUISITE_REQUIRED` otherwise). Lock and unlock are audited.                                     |
 
 Saving the `academic` step also builds the class structure from the selected range (response field `provisioning`): every class it implies (Nursery/LKG/UKG when pre-primary is on, then `Class n`), each with Section A in the school's medium and the default subjects for its level. If the school has no session yet, the current April–March session is created first. It only adds: existing classes, sections and subjects are never renamed or removed, and classes with subjects keep their list. The template lives in `src/modules/onboarding/services/class-structure-template.ts`; the service is `provisionClassStructure` in `src/modules/academics/services/class-setup.ts`.
@@ -341,7 +341,7 @@ The class fee plan (the "Set fees" dialog on Classes & Subjects) is stored as or
 
 Sections carry an optional `medium` (`ENGLISH`, `HINDI`, `BILINGUAL`, `URDU`); `null` means the school profile's medium. The Academics area's Classes & Subjects tab (`/school/[schoolSlug]/academics/classes`) replaces the separate Classes and Subjects tabs; `/academics/subjects` redirects there.
 
-Validation rules (shared by the API and the wizard) live in `src/modules/onboarding/services/school-profile-rules.ts`: 11-digit U-DISE code, Indian mobile numbers normalised to `+91XXXXXXXXXX`, pre-primary and RTE only for class ranges starting at Class 1, RTE end class within the range, a state board name when the board is a state board, and streams required exactly when the range reaches Class 12.
+Validation rules (shared by the API and the wizard) live in `src/modules/onboarding/services/school-profile-rules.ts`: 11-digit UDISE code, Indian mobile numbers normalised to `+91XXXXXXXXXX`, pre-primary and RTE only for class ranges starting at Class 1, RTE end class within the range, a state board name when the board is a state board, and streams required exactly when the range reaches Class 12.
 
 All JSON API responses conform to standard structures:
 
@@ -379,7 +379,7 @@ Tests are executed using Node.js's native test runner (`node --test`) with TypeS
 - `tests/attendance.test.ts` — Attendance registers, lock state, correction audits.
 - `tests/exams.test.ts` — Examination lifecycles, marks entry, review, publication.
 - `tests/fees.test.ts` — Invoices, Decimal math, collections, reversals, refunds.
-- `tests/school-profile.test.ts` — Master School Profile step saves, cross-field validation, U-DISE uniqueness, lock/unlock, audit events, tenant isolation.
+- `tests/school-profile.test.ts` — Master School Profile step saves, cross-field validation, UDISE uniqueness, lock/unlock, audit events, tenant isolation.
 
 ### Adding New Tests
 

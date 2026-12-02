@@ -2,18 +2,8 @@
 
 import React, { useState, useSyncExternalStore } from "react";
 import Link from "@/components/common/RouterLink";
-import {
-  CalendarCheck2,
-  ChevronDown,
-  CreditCard,
-  LifeBuoy,
-  Menu,
-  Search,
-  Settings,
-  Shield,
-} from "lucide-react";
+import { CalendarCheck2, ChevronDown, CreditCard, Menu, Search, Shield } from "lucide-react";
 import { canManageSettings } from "@/modules/auth/services/role-ui";
-import { Modal } from "@/components/common/Modal";
 import {
   CalendarTool,
   FullscreenButton,
@@ -22,7 +12,6 @@ import {
   StableText,
   ToolDivider,
   captionClass,
-  columnButtonClass,
   focusRing,
 } from "./topbar/TopBarWidgets";
 import { ProfileMenu, getInitials, type ManagementContact } from "./topbar/ProfileMenu";
@@ -53,13 +42,12 @@ export interface HeaderProps {
 
 /**
  * Full-width school top bar.
- * Left: school identity. Centre: search. Right (in order): calendar · medium ·
+ * Left: school identity. Centre: search. Right (in order): medium ·
  * session · language · profile (with school management) · full screen · logout.
  */
 export function Header({
   schoolSlug,
   schoolName,
-  schoolCode,
   udiseCode,
   medium,
   currentSession,
@@ -70,7 +58,6 @@ export function Header({
   onToggleMobileMenu,
   onOpenSearch,
 }: HeaderProps) {
-  const [showSupportModal, setShowSupportModal] = useState(false);
   const [isSessionOpen, setIsSessionOpen] = useState(false);
   const canManageSessions = canManageSettings(userRole);
   const { t } = useT();
@@ -106,7 +93,7 @@ export function Header({
               <span className={`truncate text-[11px] font-medium ${theme.text}`}>
                 <PerLanguage className="truncate">
                   {(l) =>
-                    `${translate("U-DISE", l.code)}: ${udiseCode || translate("Not set", l.code)}`
+                    `${translate("UDISE", l.code)}: ${udiseCode || translate("Not set", l.code)}`
                   }
                 </PerLanguage>
               </span>
@@ -129,9 +116,6 @@ export function Header({
 
         {/* Right: tools */}
         <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-          <ToolDivider />
-          <CalendarTool className="hidden sm:block" />
-
           {medium && (
             <>
               <ToolDivider className="hidden xl:block" />
@@ -147,31 +131,28 @@ export function Header({
           )}
 
           <ToolDivider className="hidden lg:block" />
-          {canManageSessions ? (
-            <button
-              type="button"
-              onClick={() => setIsSessionOpen(true)}
-              aria-haspopup="dialog"
-              className={`${columnButtonClass} hidden items-start text-left lg:flex`}
-            >
-              <span className={captionClass}>
-                <StableText text="Session" />
-              </span>
-              <span className="flex items-center gap-1 text-[13px] font-semibold whitespace-nowrap text-slate-900">
+          <div className="hidden flex-col px-1.5 leading-tight lg:flex">
+            <span className={`${captionClass} flex items-center gap-1`}>
+              <StableText text="Session" />
+              <CalendarTool iconOnly />
+            </span>
+            {canManageSessions ? (
+              <button
+                type="button"
+                onClick={() => setIsSessionOpen(true)}
+                aria-haspopup="dialog"
+                aria-label={t("Change session")}
+                className={`-mx-1 flex cursor-pointer items-center gap-1 rounded-md px-1 text-[13px] font-semibold whitespace-nowrap text-slate-900 transition-colors hover:bg-slate-50 ${focusRing}`}
+              >
                 <StableText text={currentSession} />
                 <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
-            </button>
-          ) : (
-            <div className="hidden flex-col px-1.5 leading-tight lg:flex">
-              <span className={captionClass}>
-                <StableText text="Session" />
-              </span>
+              </button>
+            ) : (
               <span className="text-[13px] font-semibold whitespace-nowrap text-slate-900">
                 <StableText text={currentSession} />
               </span>
-            </div>
-          )}
+            )}
+          </div>
 
           <ToolDivider />
           <LanguageTool />
@@ -181,6 +162,7 @@ export function Header({
             userEmail={userEmail}
             userRole={userRole}
             management={management}
+            buttonClassName={theme.button}
             logoutRedirectTo={`/auth?callbackUrl=/school/${schoolSlug}`}
             actions={(close) => (
               <>
@@ -191,16 +173,6 @@ export function Header({
                   <Link href="/platform" onClick={close} className={menuItemClass}>
                     <Shield className="h-4 w-4 text-slate-500" aria-hidden="true" />
                     <span>{t("Platform Console")}</span>
-                  </Link>
-                )}
-                {canManageSettings(userRole) && (
-                  <Link
-                    href={`/school/${schoolSlug}/settings`}
-                    onClick={close}
-                    className={menuItemClass}
-                  >
-                    <Settings className="h-4 w-4 text-slate-500" aria-hidden="true" />
-                    <span>{t("School Settings")}</span>
                   </Link>
                 )}
                 {userRole === "TEACHER" && (
@@ -223,17 +195,6 @@ export function Header({
                     <span>{t("Fees Management")}</span>
                   </Link>
                 )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    close();
-                    setShowSupportModal(true);
-                  }}
-                  className={menuItemClass}
-                >
-                  <LifeBuoy className="h-4 w-4 text-slate-500" aria-hidden="true" />
-                  <span>{t("Help & Support")}</span>
-                </button>
               </>
             )}
           />
@@ -252,34 +213,6 @@ export function Header({
           onClose={() => setIsSessionOpen(false)}
         />
       )}
-
-      <Modal
-        isOpen={showSupportModal}
-        onClose={() => setShowSupportModal(false)}
-        title={t("Help & Support")}
-        maxWidth="max-w-sm"
-      >
-        <div className="space-y-4">
-          <p className="text-sm leading-relaxed text-slate-600">
-            {t(
-              "For help with your school workspace, contact your platform administrator and share the details below."
-            )}
-          </p>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-xl bg-slate-50 p-3 text-xs">
-            <dt className="font-semibold text-slate-800">{t("School code")}</dt>
-            <dd className="font-mono text-slate-700">{schoolCode}</dd>
-            <dt className="font-semibold text-slate-800">{t("Workspace")}</dt>
-            <dd className="truncate font-mono text-slate-700">{schoolSlug}</dd>
-          </dl>
-          <button
-            onClick={() => setShowSupportModal(false)}
-            type="button"
-            className={`w-full cursor-pointer rounded-xl bg-emerald-700 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-800 focus-visible:ring-offset-2 ${focusRing}`}
-          >
-            {t("Close")}
-          </button>
-        </div>
-      </Modal>
     </>
   );
 }

@@ -571,7 +571,7 @@ export default async function SchoolSlugPage({ params }: SchoolPageProps) {
                 {schoolProfile.identity.udiseCode && (
                   <>
                     {" "}
-                    · U-DISE{" "}
+                    · UDISE{" "}
                     <span className="font-mono text-slate-800">
                       {schoolProfile.identity.udiseCode}
                     </span>

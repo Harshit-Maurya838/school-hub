@@ -154,7 +154,7 @@ export const STEPS: {
     shortLabel: "Identity",
     title: "Institutional identity & contact",
     description:
-      "Official names, U-DISE code, foundation year, recognition number, email and mobile",
+      "Official names, UDISE code, foundation year, recognition number, email and mobile",
   },
   {
     id: "academic",
@@ -540,7 +540,7 @@ export function SchoolProfileSections({
           />
         </Field>
         <Field
-          label="U-DISE code (11 digits)"
+          label="UDISE code (11 digits)"
           htmlFor={id("udise")}
           required
           error={errors.udiseCode}
@@ -548,7 +548,7 @@ export function SchoolProfileSections({
             udiseValid ? (
               <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                Valid 11-digit U-DISE code
+                Valid 11-digit UDISE code
               </span>
             ) : (
               `${identity.udiseCode.trim().length} of 11 digits`

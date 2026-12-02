@@ -50,7 +50,7 @@ function validate(form: FormState): FieldErrors {
   const errors: FieldErrors = {};
   if (form.adminName.trim().length < 2) errors.adminName = "Enter your full name";
   if (form.schoolName.trim().length < 2) errors.schoolName = "Enter the school's name";
-  if (!/^\d{11}$/.test(form.udiseCode)) errors.udiseCode = "U-DISE+ code is 11 digits";
+  if (!/^\d{11}$/.test(form.udiseCode)) errors.udiseCode = "UDISE+ code is 11 digits";
   if (!form.classRange) errors.classRange = "Choose the classes your school runs";
   if (form.principalName.trim().length < 2) errors.principalName = "Enter the principal's name";
   if (!/^[6-9]\d{9}$/.test(form.mobile)) errors.mobile = "Enter a 10 digit mobile number";
@@ -236,7 +236,7 @@ export function RegisterSchoolForm() {
           />
           <Input
             id="udiseCode"
-            label="U-DISE+ code"
+            label="UDISE+ code"
             required
             inputMode="numeric"
             maxLength={11}

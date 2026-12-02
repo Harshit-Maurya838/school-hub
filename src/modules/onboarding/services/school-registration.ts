@@ -30,7 +30,7 @@ export const schoolRegistrationSchema = z
     udiseCode: z
       .string()
       .trim()
-      .regex(/^\d{11}$/, "U-DISE+ code must be exactly 11 digits"),
+      .regex(/^\d{11}$/, "UDISE+ code must be exactly 11 digits"),
     classRange: z.enum(classRangeValues, { error: "Select a class range" }),
     hasPrePrimary: z.boolean().default(false),
     hasPlayGroup: z.boolean().default(false),
@@ -112,7 +112,7 @@ export async function requestSchoolRegistrationOtp(input: unknown, meta: Request
     prisma.user.findUnique({ where: { email: data.email }, select: { id: true } }),
   ]);
   if (existingSchool || existingUdise) {
-    throw new ConflictError(`A school with U-DISE+ code '${data.udiseCode}' is already registered`);
+    throw new ConflictError(`A school with UDISE+ code '${data.udiseCode}' is already registered`);
   }
   if (existingUser) {
     throw new ConflictError(`An account with email '${data.email}' already exists`);
@@ -133,7 +133,7 @@ export async function requestSchoolRegistrationOtp(input: unknown, meta: Request
   });
   if (pendingForCode) {
     throw new ConflictError(
-      `A registration for U-DISE+ code '${data.udiseCode}' is already in progress. Try again in ${REGISTRATION_OTP_EXPIRY_MINUTES} minutes.`
+      `A registration for UDISE+ code '${data.udiseCode}' is already in progress. Try again in ${REGISTRATION_OTP_EXPIRY_MINUTES} minutes.`
     );
   }
 

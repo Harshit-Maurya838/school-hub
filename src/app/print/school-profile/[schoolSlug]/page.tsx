@@ -107,7 +107,7 @@ export default async function PrintSchoolProfilePage({ params }: PageProps) {
             </div>
             <div className="shrink-0 text-right text-xs text-slate-600">
               <p>
-                U-DISE code{" "}
+                UDISE code{" "}
                 <span className="font-mono text-sm font-semibold text-slate-900">
                   {p.identity.udiseCode || "—"}
                 </span>

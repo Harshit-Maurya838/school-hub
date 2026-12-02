@@ -15,7 +15,7 @@ const HI: Record<string, string> = {
   "Search students, staff, classes…": "विद्यार्थी, कर्मचारी, कक्षाएँ खोजें…",
   Search: "खोजें",
   Session: "सत्र",
-  "U-DISE": "यू-डाइस",
+  "UDISE": "यूडाइस",
   Medium: "माध्यम",
   English: "अंग्रेज़ी",
   Hindi: "हिन्दी",

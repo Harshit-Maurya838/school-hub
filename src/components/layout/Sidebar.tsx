@@ -335,7 +335,7 @@ export function Sidebar({
               id="sidebar-palette"
               role="group"
               aria-label={t("Choose colour")}
-              className="absolute inset-x-0 top-full z-10 grid grid-cols-5 justify-items-center gap-y-3 border-b border-slate-200 bg-white p-3 shadow-xl"
+              className="absolute inset-x-2 top-full z-10 mt-2 grid grid-cols-5 justify-items-center gap-y-3 rounded-2xl border border-slate-200/70 bg-white/80 p-3 shadow-xl backdrop-blur-md"
             >
               {SCHOOL_THEMES.map((option) => (
                 <button

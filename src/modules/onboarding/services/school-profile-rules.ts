@@ -279,10 +279,10 @@ const requiredEnum = <T extends readonly { value: string }[]>(list: T, label: st
 export const identityStepSchema = z.object({
   name: requiredText("School name (English)", 2, 100),
   udiseCode: z
-    .string({ error: "U-DISE code is required" })
+    .string({ error: "UDISE code is required" })
     .trim()
-    .min(1, "U-DISE code is required")
-    .regex(/^\d{11}$/, "U-DISE code must be exactly 11 digits"),
+    .min(1, "UDISE code is required")
+    .regex(/^\d{11}$/, "UDISE code must be exactly 11 digits"),
   establishmentYear: z.preprocess(
     (v) => (v === "" || v === null ? undefined : v),
     z.coerce

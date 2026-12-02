@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-/** Workspace tints picked from the sidebar palette: swatch, active nav row, page canvas, header accent text. */
+/** Workspace tints picked from the sidebar palette: swatch, active nav row, page canvas, header accent text, profile button. */
 export const SCHOOL_THEMES = [
   {
     id: "slate",
@@ -11,6 +11,7 @@ export const SCHOOL_THEMES = [
     active: "bg-slate-200",
     page: "bg-slate-50",
     text: "text-slate-500",
+    button: "bg-slate-700 hover:bg-slate-800",
   },
   {
     id: "orange",
@@ -19,6 +20,7 @@ export const SCHOOL_THEMES = [
     active: "bg-orange-100",
     page: "bg-orange-50",
     text: "text-orange-600",
+    button: "bg-orange-700 hover:bg-orange-800",
   },
   {
     id: "blue",
@@ -27,6 +29,7 @@ export const SCHOOL_THEMES = [
     active: "bg-blue-100",
     page: "bg-blue-50",
     text: "text-blue-600",
+    button: "bg-blue-700 hover:bg-blue-800",
   },
   {
     id: "emerald",
@@ -35,6 +38,7 @@ export const SCHOOL_THEMES = [
     active: "bg-emerald-100",
     page: "bg-emerald-50",
     text: "text-emerald-600",
+    button: "bg-emerald-700 hover:bg-emerald-800",
   },
   {
     id: "rose",
@@ -43,6 +47,7 @@ export const SCHOOL_THEMES = [
     active: "bg-rose-100",
     page: "bg-rose-50",
     text: "text-rose-600",
+    button: "bg-rose-600 hover:bg-rose-700",
   },
   {
     id: "violet",
@@ -51,6 +56,7 @@ export const SCHOOL_THEMES = [
     active: "bg-violet-100",
     page: "bg-violet-50",
     text: "text-violet-600",
+    button: "bg-violet-700 hover:bg-violet-800",
   },
   {
     id: "amber",
@@ -59,6 +65,7 @@ export const SCHOOL_THEMES = [
     active: "bg-amber-100",
     page: "bg-amber-50",
     text: "text-amber-600",
+    button: "bg-amber-700 hover:bg-amber-800",
   },
   {
     id: "cyan",
@@ -67,6 +74,7 @@ export const SCHOOL_THEMES = [
     active: "bg-cyan-100",
     page: "bg-cyan-50",
     text: "text-cyan-600",
+    button: "bg-cyan-700 hover:bg-cyan-800",
   },
   {
     id: "ink",
@@ -75,6 +83,7 @@ export const SCHOOL_THEMES = [
     active: "bg-slate-300",
     page: "bg-slate-200",
     text: "text-slate-900",
+    button: "bg-slate-900 hover:bg-black",
   },
   {
     id: "cream",
@@ -83,6 +92,7 @@ export const SCHOOL_THEMES = [
     active: "bg-yellow-100",
     page: "bg-yellow-50",
     text: "text-amber-700",
+    button: "bg-yellow-800 hover:bg-yellow-900",
   },
 ] as const;
 

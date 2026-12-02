@@ -10,7 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Loader2,
-  LogOut,
+  LogIn,
   Maximize,
   Minimize,
   Power,
@@ -29,7 +29,9 @@ export const columnButtonClass = `cursor-pointer flex-col rounded-lg px-1.5 py-1
 export const captionClass = "text-[11px] font-medium text-slate-500";
 
 export function ToolDivider({ className = "hidden sm:block" }: { className?: string }) {
-  return <span className={`h-7 w-px shrink-0 bg-slate-200 ${className}`} aria-hidden="true" />;
+  return (
+    <span className={`w-px shrink-0 self-stretch bg-slate-300 ${className}`} aria-hidden="true" />
+  );
 }
 
 /** Stacks every language's version in one cell, so switching language never changes the width. */
@@ -94,6 +96,8 @@ interface ToolPopoverProps {
   trigger: React.ReactNode;
   className?: string;
   panelClassName?: string;
+  /** Replaces the default column-style trigger classes. */
+  buttonClassName?: string;
   children: (close: () => void) => React.ReactNode;
 }
 
@@ -106,6 +110,7 @@ export function ToolPopover({
   trigger,
   className = "",
   panelClassName = "w-72",
+  buttonClassName = `${columnButtonClass} flex items-end text-right`,
   children,
 }: ToolPopoverProps) {
   const [open, setOpen] = useState(false);
@@ -118,8 +123,9 @@ export function ToolPopover({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`${columnButtonClass} flex items-end text-right`}
+        className={buttonClassName}
         aria-label={label}
+        title={label}
         aria-expanded={open}
         aria-controls={id}
       >
@@ -256,10 +262,19 @@ function MonthGrid({ today }: { today: Date }) {
   );
 }
 
-export function CalendarTool({ className }: { className?: string }) {
+export function CalendarTool({
+  className,
+  iconOnly = false,
+}: {
+  className?: string;
+  /** Just a small calendar icon (used beside the Session label). */
+  iconOnly?: boolean;
+}) {
   const { t, locale } = useT();
   const now = useCurrentMinute();
-  const trigger = (
+  const trigger = iconOnly ? (
+    <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+  ) : (
     <>
       {now && (
         <span className="hidden text-[13px] font-semibold whitespace-nowrap text-slate-900 xl:block">
@@ -295,6 +310,11 @@ export function CalendarTool({ className }: { className?: string }) {
       trigger={trigger}
       className={className}
       panelClassName="w-80"
+      buttonClassName={
+        iconOnly
+          ? `flex cursor-pointer items-center rounded p-0.5 text-indigo-600 transition-colors hover:bg-indigo-50 hover:text-indigo-800 ${focusRing}`
+          : undefined
+      }
     >
       {() => (now ? <MonthGrid today={now} /> : null)}
     </ToolPopover>
@@ -460,7 +480,7 @@ export function LogoutIconButton({
           {loggingOut ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : (
-            <LogOut className="h-4 w-4" aria-hidden="true" />
+            <LogIn className="h-4 w-4" aria-hidden="true" />
           )}
           {t(loggingOut ? "Signing out" : "Logout")}
         </button>

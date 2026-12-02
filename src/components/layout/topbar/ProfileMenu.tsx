@@ -25,6 +25,8 @@ export interface ProfileMenuProps {
   actions?: (close: () => void) => React.ReactNode;
   /** Where the menu's Logout sends the user. */
   logoutRedirectTo?: string;
+  /** Background + hover classes for the trigger button (the school's palette tint). */
+  buttonClassName?: string;
 }
 
 export function getInitials(name: string, fallback = "U"): string {
@@ -46,6 +48,7 @@ export function ProfileMenu({
   managementHeading = "School Management",
   actions,
   logoutRedirectTo,
+  buttonClassName = "bg-indigo-800 hover:bg-indigo-900",
 }: ProfileMenuProps) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
@@ -61,7 +64,7 @@ export function ProfileMenu({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`flex cursor-pointer items-center gap-2.5 rounded-xl bg-indigo-800 px-2.5 py-1.5 text-left text-white transition-colors hover:bg-indigo-900 lg:px-3.5 ${focusRing} focus-visible:ring-offset-2`}
+        className={`flex cursor-pointer items-center gap-2.5 rounded-[3px] ${buttonClassName} px-2.5 py-1.5 text-left text-white transition-colors lg:px-3.5 ${focusRing} focus-visible:ring-offset-2`}
         aria-label={`Account menu for ${userName}`}
         aria-expanded={open}
         aria-controls="topbar-profile-menu"
@@ -71,12 +74,12 @@ export function ProfileMenu({
           <span className="max-w-40 truncate text-[13px] font-bold tracking-wide uppercase">
             {userName}
           </span>
-          <span className="text-[10px] font-semibold tracking-wider text-indigo-200 uppercase">
+          <span className="text-[10px] font-semibold tracking-wider text-white/75 uppercase">
             <StableText text={getRoleDisplayName(userRole)} />
           </span>
         </span>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-indigo-200 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`h-4 w-4 shrink-0 text-white/75 transition-transform ${open ? "rotate-180" : ""}`}
           aria-hidden="true"
         />
       </button>
@@ -108,7 +111,7 @@ export function ProfileMenu({
                 {userEmail && <p className="truncate text-[11px] text-slate-600">{userEmail}</p>}
               </div>
             </div>
-            <div className="mt-2 flex items-center justify-end gap-2">
+            <div className="mt-2 flex items-center justify-center gap-2">
               {/* shortcut: placeholder until an account page exists; wire to its route then. */}
               <button
                 type="button"
