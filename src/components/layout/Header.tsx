@@ -28,6 +28,7 @@ import {
 } from "./topbar/TopBarWidgets";
 import { ProfileMenu, getInitials, type ManagementContact } from "./topbar/ProfileMenu";
 import { translate, useT } from "@/lib/i18n";
+import { useSchoolTheme } from "./school-theme";
 // Deep import: the module index also exports server services.
 import { AcademicSessionModal } from "@/modules/academics/components/AcademicSessionModal";
 
@@ -74,6 +75,7 @@ export function Header({
   const [isSessionOpen, setIsSessionOpen] = useState(false);
   const canManageSessions = canManageSettings(userRole);
   const { t } = useT();
+  const theme = useSchoolTheme();
   const isApple = useSyncExternalStore(noopSubscribe, isApplePlatform, () => false);
 
   return (
@@ -101,8 +103,8 @@ export function Header({
               {getInitials(schoolName, "S")}
             </span>
             <span className="flex min-w-0 flex-col leading-tight">
-              <span className="truncate text-sm font-bold text-slate-900">{schoolName}</span>
-              <span className="truncate text-[11px] text-slate-500">
+              <span className="truncate text-base font-extrabold text-slate-900">{schoolName}</span>
+              <span className={`truncate text-[11px] font-medium ${theme.text}`}>
                 <PerLanguage className="truncate">
                   {(l) =>
                     `${translate("U-DISE", l.code)}: ${udiseCode || translate("Not set", l.code)}`

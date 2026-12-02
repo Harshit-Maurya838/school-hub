@@ -335,7 +335,7 @@ export function Sidebar({
               id="sidebar-palette"
               role="group"
               aria-label={t("Choose colour")}
-              className="absolute top-full right-2.5 z-10 -mt-1 grid grid-cols-5 gap-2.5 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl"
+              className="absolute inset-x-0 top-full z-10 grid grid-cols-5 justify-items-center gap-y-3 border-b border-slate-200 bg-white p-3 shadow-xl"
             >
               {SCHOOL_THEMES.map((option) => (
                 <button
@@ -418,7 +418,7 @@ export function Sidebar({
               <span className="flex min-w-0 flex-col">
                 <BrandWordmark />
                 <span className="mt-1 truncate text-[11px] font-medium text-slate-500">
-                  © 2026 · {roleName}
+                  AI-Powered School ERP
                 </span>
               </span>
             )}
