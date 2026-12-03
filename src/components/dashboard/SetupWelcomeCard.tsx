@@ -17,7 +17,7 @@ export function SetupWelcomeCard({ steps }: { steps: SetupStep[] }) {
   return (
     <section
       aria-labelledby="setup-welcome-heading"
-      className="rounded-2xl bg-[#1D5C88] p-5 text-white shadow-lg sm:p-7"
+      className="rounded-2xl bg-linear-to-r from-blue-700 via-blue-800 to-slate-900 p-5 text-white shadow-lg sm:p-7"
     >
       <h2 id="setup-welcome-heading" className="text-2xl font-extrabold tracking-tight">
         Welcome to ACADEMIX <span className="text-amber-300">AI</span>
