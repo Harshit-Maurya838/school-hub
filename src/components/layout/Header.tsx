@@ -43,7 +43,7 @@ export interface HeaderProps {
 /**
  * Full-width school top bar.
  * Left: school identity. Then search, pushed right. Right (in order): medium ·
- * session · language · profile (with school management) · full screen · logout.
+ * session · language · full screen · profile (with school management, logout).
  */
 export function Header({
   schoolSlug,
@@ -159,6 +159,8 @@ export function Header({
           <ToolDivider />
           <LanguageTool />
           <ToolDivider />
+          <FullscreenButton />
+          <ToolDivider />
           <ProfileMenu
             userName={userName}
             userEmail={userEmail}
@@ -200,8 +202,6 @@ export function Header({
             )}
           />
 
-          <ToolDivider />
-          <FullscreenButton />
           {/* Logout now lives in the profile menu (ProfileMenu). Re-add LogoutIconButton to the import to restore:
 <LogoutIconButton redirectTo={`/auth?callbackUrl=/school/${schoolSlug}`} /> */}
         </div>
