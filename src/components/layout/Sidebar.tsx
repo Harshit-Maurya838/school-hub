@@ -28,8 +28,32 @@ import { SCHOOL_THEMES, setSchoolTheme, useSchoolTheme } from "./school-theme";
 // Deep import: the module index also exports server services.
 import { AcademicSessionModal } from "@/modules/academics/components/AcademicSessionModal";
 
-const toolButtonClass = `cursor-pointer items-center justify-center rounded-lg p-1.5 text-slate-800 transition-colors hover:bg-slate-100 ${focusRing}`;
-const historyButtonClass = `flex flex-1 cursor-pointer items-center justify-center text-[11px] font-bold tracking-wide whitespace-nowrap text-slate-700 uppercase transition-colors hover:bg-black/5 ${focusRing} focus-visible:ring-inset`;
+const toolButtonClass = `h-8 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border text-slate-800 transition-colors hover:bg-black/5 ${focusRing}`;
+const historyButtonClass = `flex flex-1 cursor-pointer items-center justify-center gap-1 text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent ${focusRing} focus-visible:ring-inset`;
+
+// Navigation API (not yet in lib.dom): only the same-origin session entries this tab can reach.
+type NavEntry = { url: string | null; index: number };
+type NavApi = EventTarget & { entries(): NavEntry[]; currentEntry: NavEntry | null };
+
+/** Whether Back / Fwd stay inside this school's portal; both off where the browser cannot tell. */
+function usePortalHistory(schoolSlug: string) {
+  const [canGo, setCanGo] = useState({ back: false, forward: false });
+  useEffect(() => {
+    const nav = (window as unknown as { navigation?: NavApi }).navigation;
+    if (!nav) return;
+    const inPortal = (entry?: NavEntry) =>
+      !!entry?.url && new URL(entry.url).pathname.startsWith(`/school/${schoolSlug}`);
+    const update = () => {
+      const entries = nav.entries();
+      const i = nav.currentEntry?.index ?? -1;
+      setCanGo({ back: inPortal(entries[i - 1]), forward: inPortal(entries[i + 1]) });
+    };
+    update();
+    nav.addEventListener("currententrychange", update);
+    return () => nav.removeEventListener("currententrychange", update);
+  }, [schoolSlug]);
+  return canGo;
+}
 
 export interface SidebarProps {
   schoolSlug: string;
@@ -60,6 +84,7 @@ export function Sidebar({
   const closePalette = useCallback(() => setIsPaletteOpen(false), []);
   useDismiss(paletteRef, isPaletteOpen, closePalette);
   const theme = useSchoolTheme();
+  const canGo = usePortalHistory(schoolSlug);
   const showLabels = !isCollapsed || isMobileOpen;
 
   if (rawPathname !== prevPathname) {
@@ -257,7 +282,7 @@ export function Sidebar({
         {/* Toolbar: menu toggle, history, palette */}
         <div
           className={`relative flex shrink-0 items-center border-b-2 border-slate-300 px-2.5 ${
-            showLabels ? "h-9.5 justify-between gap-2" : "flex-col gap-2 py-2.5"
+            showLabels ? "h-12 justify-between gap-2" : "flex-col gap-2 py-2.5"
           }`}
           ref={paletteRef}
         >
@@ -266,7 +291,7 @@ export function Sidebar({
               closePalette();
               setIsCollapsed(!isCollapsed);
             }}
-            className={`hidden md:flex ${toolButtonClass}`}
+            className={`hidden md:flex ${toolButtonClass} ${theme.border} ${theme.soft}`}
             aria-label={t(isCollapsed ? "Expand Sidebar" : "Collapse Sidebar")}
             aria-expanded={!isCollapsed}
             type="button"
@@ -275,7 +300,7 @@ export function Sidebar({
           </button>
           <button
             onClick={() => setIsMobileOpen?.(false)}
-            className={`flex md:hidden ${toolButtonClass}`}
+            className={`flex md:hidden ${toolButtonClass} ${theme.border} ${theme.soft}`}
             aria-label={t("Close menu")}
             type="button"
           >
@@ -283,19 +308,23 @@ export function Sidebar({
           </button>
 
           <div
-            className={`flex divide-x divide-slate-200 overflow-hidden rounded-lg border border-slate-200 ${theme.soft} ${
-              showLabels ? "h-7 w-39" : "h-7 w-full"
+            className={`flex h-8 divide-x overflow-hidden rounded-xl border ${theme.border} ${theme.soft} ${theme.text} ${
+              showLabels ? "min-w-0 flex-1" : "w-full"
             }`}
           >
             <button
               type="button"
               onClick={() => router.back()}
-              className={historyButtonClass}
+              disabled={!canGo.back}
+              className={`${historyButtonClass} ${theme.border}`}
               aria-label={t("Go back")}
               title={t("Go back")}
             >
               {showLabels ? (
-                <>&lt;&nbsp; {t("Back")}</>
+                <>
+                  <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t("Back")}
+                </>
               ) : (
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               )}
@@ -303,12 +332,16 @@ export function Sidebar({
             <button
               type="button"
               onClick={() => router.forward()}
-              className={historyButtonClass}
+              disabled={!canGo.forward}
+              className={`${historyButtonClass} ${theme.border}`}
               aria-label={t("Go forward")}
               title={t("Go forward")}
             >
               {showLabels ? (
-                <>{t("Fwd")} &nbsp;&gt;</>
+                <>
+                  {t("Fwd")}
+                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </>
               ) : (
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               )}
@@ -319,7 +352,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={() => setIsPaletteOpen((open) => !open)}
-              className={`flex ${toolButtonClass}`}
+              className={`flex ${toolButtonClass} ${theme.border} ${theme.soft}`}
               aria-label={t("Choose colour")}
               title={t("Choose colour")}
               aria-expanded={isPaletteOpen}
@@ -334,7 +367,7 @@ export function Sidebar({
               id="sidebar-palette"
               role="group"
               aria-label={t("Choose colour")}
-              className="absolute inset-x-2 top-full z-10 mt-2 grid grid-cols-5 justify-items-center gap-y-3 rounded-2xl border border-slate-200/70 bg-white/80 p-3 shadow-xl backdrop-blur-md"
+              className={`absolute inset-x-2 top-full z-10 mt-2 grid grid-cols-4 justify-items-center gap-3 rounded-2xl border bg-white p-4 shadow-xl ${theme.border}`}
             >
               {SCHOOL_THEMES.map((option) => (
                 <button
@@ -344,10 +377,12 @@ export function Sidebar({
                   aria-label={t(option.label)}
                   title={t(option.label)}
                   aria-pressed={option.id === theme.id}
-                  className={`h-7 w-7 cursor-pointer rounded-full border border-slate-900/10 ring-offset-2 transition-transform duration-150 hover:scale-115 motion-reduce:transition-none ${option.swatch} ${
-                    option.id === theme.id ? "ring-2 ring-slate-900" : ""
-                  } ${focusRing}`}
-                />
+                  className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 hover:scale-110 motion-reduce:transition-none ${option.swatch} ${focusRing}`}
+                >
+                  {option.id === theme.id && (
+                    <span className="h-3 w-3 rounded-full bg-white" aria-hidden="true" />
+                  )}
+                </button>
               ))}
             </div>
           )}
