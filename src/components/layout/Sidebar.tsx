@@ -28,7 +28,7 @@ import { SCHOOL_THEMES, setSchoolTheme, useSchoolTheme } from "./school-theme";
 // Deep import: the module index also exports server services.
 import { AcademicSessionModal } from "@/modules/academics/components/AcademicSessionModal";
 
-const toolButtonClass = `h-8 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border text-slate-800 transition-colors hover:bg-black/5 ${focusRing}`;
+const toolButtonClass = `h-8 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md border text-slate-800 transition-colors hover:bg-black/5 ${focusRing}`;
 const historyButtonClass = `flex flex-1 cursor-pointer items-center justify-center gap-1 text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent ${focusRing} focus-visible:ring-inset`;
 
 // Navigation API (not yet in lib.dom): only the same-origin session entries this tab can reach.
@@ -48,9 +48,11 @@ function usePortalHistory(schoolSlug: string) {
       const i = nav.currentEntry?.index ?? -1;
       setCanGo({ back: inPortal(entries[i - 1]), forward: inPortal(entries[i + 1]) });
     };
+    // The router changes history inside useInsertionEffect, where setState is not allowed.
+    const onChange = () => queueMicrotask(update);
     update();
-    nav.addEventListener("currententrychange", update);
-    return () => nav.removeEventListener("currententrychange", update);
+    nav.addEventListener("currententrychange", onChange);
+    return () => nav.removeEventListener("currententrychange", onChange);
   }, [schoolSlug]);
   return canGo;
 }
@@ -214,8 +216,8 @@ export function Sidebar({
   const rowClass = (isActive = false) =>
     `relative flex w-full cursor-pointer items-center gap-3 border-b px-3 text-left text-sm transition-colors duration-150 focus-visible:ring-inset ${focusRing} ${
       isActive
-        ? `${theme.active} border-transparent font-semibold text-slate-900`
-        : "border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+        ? `${theme.active} ${theme.text} border-transparent font-semibold`
+        : `${theme.text} border-slate-200 hover:bg-slate-50`
     } ${isCollapsed ? "h-10.5 md:h-10 md:justify-center" : "h-10.5"}`;
 
   const renderRowContent = (
@@ -225,7 +227,7 @@ export function Sidebar({
   ) => (
     <>
       <Icon
-        className={`h-4 w-4 shrink-0 ${isActive ? "text-slate-900" : "text-slate-500"}`}
+        className={`h-4 w-4 shrink-0 ${isActive ? "" : "opacity-80"}`}
         strokeWidth={1.9}
         aria-hidden="true"
       />
@@ -308,7 +310,7 @@ export function Sidebar({
           </button>
 
           <div
-            className={`flex h-8 divide-x overflow-hidden rounded-xl border ${theme.border} ${theme.soft} ${theme.text} ${
+            className={`flex h-8 divide-x overflow-hidden rounded-md border ${theme.border} ${theme.soft} ${theme.text} ${
               showLabels ? "min-w-0 flex-1" : "w-full"
             }`}
           >
