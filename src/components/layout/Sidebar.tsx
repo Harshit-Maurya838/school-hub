@@ -256,7 +256,7 @@ export function Sidebar({
       >
         {/* Toolbar: menu toggle, history, palette */}
         <div
-          className={`relative flex shrink-0 items-center border-b border-slate-200 px-2.5 ${
+          className={`relative flex shrink-0 items-center border-b-2 border-slate-300 px-2.5 ${
             showLabels ? "h-9.5 justify-between gap-2" : "flex-col gap-2 py-2.5"
           }`}
           ref={paletteRef}
