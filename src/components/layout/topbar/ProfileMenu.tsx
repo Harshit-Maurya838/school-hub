@@ -25,8 +25,6 @@ export interface ProfileMenuProps {
   actions?: (close: () => void) => React.ReactNode;
   /** Where the menu's Logout sends the user. */
   logoutRedirectTo?: string;
-  /** Background + hover classes for the trigger button (the school's palette tint). */
-  buttonClassName?: string;
 }
 
 export function getInitials(name: string, fallback = "U"): string {
@@ -48,7 +46,6 @@ export function ProfileMenu({
   managementHeading = "School Management",
   actions,
   logoutRedirectTo,
-  buttonClassName = "bg-indigo-800 hover:bg-indigo-900",
 }: ProfileMenuProps) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
@@ -64,7 +61,7 @@ export function ProfileMenu({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`flex cursor-pointer items-center gap-2.5 rounded-[3px] ${buttonClassName} px-2.5 py-1.5 text-left text-white transition-colors lg:px-3.5 ${focusRing} focus-visible:ring-offset-2`}
+        className={`flex cursor-pointer items-center gap-2.5 rounded-[3px] bg-[#1D5C88] px-2.5 py-1.5 text-left text-white transition-colors lg:px-3.5 ${focusRing} focus-visible:ring-offset-2`}
         aria-label={`Account menu for ${userName}`}
         aria-expanded={open}
         aria-controls="topbar-profile-menu"
@@ -108,7 +105,7 @@ export function ProfileMenu({
                     {roleName}
                   </span>
                 </div>
-                {userEmail && <p className="truncate text-[11px] text-slate-600">{userEmail}</p>}
+                {userEmail && <p className="truncate text-xs text-slate-600">{userEmail}</p>}
               </div>
             </div>
             <div className="mt-2 flex items-center justify-center gap-2">
@@ -155,7 +152,13 @@ export function ProfileMenu({
                         <p className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
                           {t(m.title)}
                         </p>
-                        <p className="truncate text-sm font-bold text-slate-900">{m.name}</p>
+                        {m.name ? (
+                          <p className="truncate text-[13px] font-bold text-slate-900">{m.name}</p>
+                        ) : (
+                          <p className="text-xs text-slate-400 italic">
+                            {t("Not added yet. Fill it in School Profile.")}
+                          </p>
+                        )}
                         {m.phone && (
                           <a
                             href={`tel:${m.phone}`}

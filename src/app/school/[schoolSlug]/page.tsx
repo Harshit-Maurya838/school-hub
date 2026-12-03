@@ -8,8 +8,6 @@ import {
   ArrowRight,
   ShieldCheck,
   AlertCircle,
-  ClipboardList,
-  Lock,
   Layers,
   CalendarRange,
 } from "lucide-react";
@@ -32,6 +30,7 @@ import {
   BirthdayItem,
 } from "@/components/dashboard/DashboardActivityCard";
 import { DashboardClassList, ClassSummaryItem } from "@/components/dashboard/DashboardClassList";
+import { SetupWelcomeCard, SetupStep } from "@/components/dashboard/SetupWelcomeCard";
 
 interface SchoolPageProps {
   params: Promise<{
@@ -155,6 +154,35 @@ export default async function SchoolSlugPage({ params }: SchoolPageProps) {
   const profileStepsSaved = schoolProfile
     ? Object.values(schoolProfile.completion).filter(Boolean).length
     : 0;
+
+  // Welcome banner for admins: progress of the profile and academic setup.
+  const academicSteps = [
+    readiness.steps.academicYear,
+    readiness.steps.classes,
+    readiness.steps.sections,
+    readiness.steps.subjects,
+  ];
+  const setupSteps: SetupStep[] | null = schoolProfile
+    ? [
+        {
+          title: "School Profile",
+          description: "U-DISE, Address & Principal (HOS) details",
+          percent: Math.round((profileStepsSaved / 3) * 100),
+          href: `/school/${school.slug}/settings`,
+        },
+        {
+          title: "Academic Setup",
+          description: "Session, Classes, Sections & Subjects",
+          percent: Math.round(
+            (academicSteps.filter((s) => s.isComplete).length / academicSteps.length) * 100
+          ),
+          href:
+            academicSteps.find((s) => !s.isComplete)?.actionUrl ??
+            `/school/${school.slug}/academics`,
+        },
+      ]
+    : null;
+  const showSetup = setupSteps?.some((s) => s.percent < 100) ?? false;
 
   let teacherAssignments: import("@/modules/auth").TeacherAssignmentContext | null = null;
   if (isTeacher) {
@@ -453,7 +481,7 @@ export default async function SchoolSlugPage({ params }: SchoolPageProps) {
       body: "You are signed in with platform credentials. Finance records stay with the school's own staff.",
       action: { href: "/platform", label: "Platform console", secondary: true },
     };
-  } else if (isAdmin && !readiness.schoolDetails.isReady) {
+  } else if (isAdmin && !showSetup && !readiness.schoolDetails.isReady) {
     notice = {
       tone: "pending",
       icon: AlertCircle,
@@ -463,7 +491,7 @@ export default async function SchoolSlugPage({ params }: SchoolPageProps) {
         "Complete the school profile before setting up the session and admitting students.",
       action: { href: `/school/${school.slug}/settings`, label: "Complete profile" },
     };
-  } else if (isAdmin && !currentYear) {
+  } else if (isAdmin && !showSetup && !currentYear) {
     notice = {
       tone: "neutral",
       icon: CalendarRange,
@@ -472,13 +500,6 @@ export default async function SchoolSlugPage({ params }: SchoolPageProps) {
       action: { href: `/school/${school.slug}/settings/academic`, label: "Set up session" },
     };
   }
-
-  const sessionName = currentYear?.name ?? null;
-  const roleLine = isTeacher
-    ? "Your sections and today's registers"
-    : isAccountant
-      ? "Fee position and students on roll"
-      : "Today across the school";
 
   // Attendance card content
   const attendanceCard = (() => {
@@ -524,73 +545,9 @@ export default async function SchoolSlugPage({ params }: SchoolPageProps) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-black tracking-tight text-slate-900">Dashboard</h2>
-        <p className="mt-1 text-xs font-medium text-slate-500">
-          {roleLine}
-          {" · "}
-          {sessionName ? (
-            <>
-              Session <span className="font-mono text-slate-700">{sessionName}</span>
-            </>
-          ) : (
-            "No active session"
-          )}
-        </p>
-      </div>
-
       {notice && <Notice {...notice} />}
 
-      {/* Master School Profile shortcut (admins) */}
-      {schoolProfile && (
-        <div className="shadow-card flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <div className="flex min-w-0 items-center gap-3.5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-              <ClipboardList className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-sm font-bold text-slate-900">Master school profile</h2>
-                {schoolProfile.lock.isLocked ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
-                    <Lock className="h-3 w-3" aria-hidden="true" />
-                    Locked
-                  </span>
-                ) : schoolProfile.isComplete ? (
-                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
-                    Complete
-                  </span>
-                ) : (
-                  <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
-                    {profileStepsSaved} of 3 steps saved
-                  </span>
-                )}
-              </div>
-              <p className="mt-0.5 text-xs text-slate-600">
-                UDISE+ identity, academic setup and head-of-school details
-                {schoolProfile.identity.udiseCode && (
-                  <>
-                    {" "}
-                    · UDISE{" "}
-                    <span className="font-mono text-slate-800">
-                      {schoolProfile.identity.udiseCode}
-                    </span>
-                  </>
-                )}
-              </p>
-            </div>
-          </div>
-          <Link
-            href={`/school/${school.slug}/settings`}
-            className={
-              notice && !notice.action.secondary ? secondaryActionClass : primaryActionClass
-            }
-          >
-            Open school profile
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
-        </div>
-      )}
+      {setupSteps && <SetupWelcomeCard steps={setupSteps} />}
 
       {/* Key figures */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

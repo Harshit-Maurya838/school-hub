@@ -29,8 +29,12 @@ export const columnButtonClass = `cursor-pointer flex-col rounded-lg px-1.5 py-1
 export const captionClass = "text-[11px] font-medium text-slate-500";
 
 export function ToolDivider({ className = "hidden sm:block" }: { className?: string }) {
+  // my-[3px] matches the profile button's 3px corner radius, so the rule ends where its straight edge does.
   return (
-    <span className={`w-px shrink-0 self-stretch bg-slate-300 ${className}`} aria-hidden="true" />
+    <span
+      className={`my-[3px] w-px shrink-0 self-stretch bg-slate-300 ${className}`}
+      aria-hidden="true"
+    />
   );
 }
 

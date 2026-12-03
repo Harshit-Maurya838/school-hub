@@ -42,7 +42,7 @@ export interface HeaderProps {
 
 /**
  * Full-width school top bar.
- * Left: school identity. Centre: search. Right (in order): medium ·
+ * Left: school identity. Then search, pushed right. Right (in order): medium ·
  * session · language · profile (with school management) · full screen · logout.
  */
 export function Header({
@@ -68,7 +68,7 @@ export function Header({
     <>
       <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-3 backdrop-blur-md sm:px-5">
         {/* Left: school identity */}
-        <div className="flex min-w-0 items-center gap-2.5 lg:max-w-60 lg:shrink-0 2xl:max-w-md">
+        <div className="flex min-w-0 items-center gap-2.5 lg:shrink-0">
           <button
             onClick={onToggleMobileMenu}
             className={`cursor-pointer rounded-xl p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 md:hidden ${focusRing}`}
@@ -89,7 +89,9 @@ export function Header({
               {getInitials(schoolName, "S")}
             </span>
             <span className="flex min-w-0 flex-col leading-tight">
-              <span className="truncate text-base font-extrabold text-slate-900">{schoolName}</span>
+              <span className="text-base font-extrabold text-slate-900 lg:whitespace-nowrap">
+                {schoolName}
+              </span>
               <span className={`truncate text-[11px] font-medium ${theme.text}`}>
                 <PerLanguage className="truncate">
                   {(l) =>
@@ -101,14 +103,14 @@ export function Header({
           </Link>
         </div>
 
-        {/* Centre: search */}
+        {/* Right of centre: search, next to the tools */}
         <button
           type="button"
           onClick={onOpenSearch}
           aria-label={t("Search")}
           aria-keyshortcuts={isApple ? "Meta+K" : "Control+K"}
           title={isApple ? "⌘K" : "Ctrl K"}
-          className={`ml-auto flex h-9 shrink-0 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm text-slate-500 transition-colors hover:bg-slate-50 lg:mx-auto lg:w-full lg:max-w-sm lg:min-w-0 lg:shrink lg:border lg:border-slate-200 lg:bg-slate-50 lg:px-3 lg:hover:border-slate-300 ${focusRing}`}
+          className={`ml-auto flex h-9 shrink-0 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm text-slate-500 transition-colors hover:bg-slate-50 lg:w-full lg:max-w-64 lg:min-w-0 lg:shrink lg:border lg:border-slate-200 lg:bg-slate-50 lg:px-3 lg:hover:border-slate-300 ${focusRing}`}
         >
           <Search className="h-5 w-5 shrink-0 lg:h-4 lg:w-4" aria-hidden="true" />
           <span className="hidden truncate lg:inline">{t("Search students, staff, classes…")}</span>
@@ -162,7 +164,6 @@ export function Header({
             userEmail={userEmail}
             userRole={userRole}
             management={management}
-            buttonClassName={theme.button}
             logoutRedirectTo={`/auth?callbackUrl=/school/${schoolSlug}`}
             actions={(close) => (
               <>

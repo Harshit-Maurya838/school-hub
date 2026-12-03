@@ -29,7 +29,7 @@ import { SCHOOL_THEMES, setSchoolTheme, useSchoolTheme } from "./school-theme";
 import { AcademicSessionModal } from "@/modules/academics/components/AcademicSessionModal";
 
 const toolButtonClass = `cursor-pointer items-center justify-center rounded-lg p-1.5 text-slate-800 transition-colors hover:bg-slate-100 ${focusRing}`;
-const historyButtonClass = `flex flex-1 cursor-pointer items-center justify-center text-[11px] font-bold tracking-wide whitespace-nowrap text-slate-700 uppercase transition-colors hover:bg-slate-100 ${focusRing} focus-visible:ring-inset`;
+const historyButtonClass = `flex flex-1 cursor-pointer items-center justify-center text-[11px] font-bold tracking-wide whitespace-nowrap text-slate-700 uppercase transition-colors hover:bg-black/5 ${focusRing} focus-visible:ring-inset`;
 
 export interface SidebarProps {
   schoolSlug: string;
@@ -235,9 +235,8 @@ export function Sidebar({
     </Link>
   );
 
-  // A double rule opens every group after the first.
-  const groupClass =
-    "not-first:mt-0.5 not-first:border-t-2 not-first:border-slate-300 not-first:[&>:first-child:not([aria-current])]:border-slate-300";
+  // A 2px rule opens every group after the first; -mt-px lays it over the previous row's border.
+  const groupClass = "not-first:-mt-px not-first:border-t-2 not-first:border-slate-300";
 
   return (
     <>
@@ -258,7 +257,7 @@ export function Sidebar({
         {/* Toolbar: menu toggle, history, palette */}
         <div
           className={`relative flex shrink-0 items-center border-b border-slate-200 px-2.5 ${
-            showLabels ? "h-13 justify-between gap-2" : "flex-col gap-2 py-2.5"
+            showLabels ? "h-9.5 justify-between gap-2" : "flex-col gap-2 py-2.5"
           }`}
           ref={paletteRef}
         >
@@ -284,8 +283,8 @@ export function Sidebar({
           </button>
 
           <div
-            className={`flex divide-x divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-slate-50 ${
-              showLabels ? "h-8 w-39" : "h-7 w-full"
+            className={`flex divide-x divide-slate-200 overflow-hidden rounded-lg border border-slate-200 ${theme.soft} ${
+              showLabels ? "h-7 w-39" : "h-7 w-full"
             }`}
           >
             <button
@@ -345,7 +344,7 @@ export function Sidebar({
                   aria-label={t(option.label)}
                   title={t(option.label)}
                   aria-pressed={option.id === theme.id}
-                  className={`h-7 w-7 cursor-pointer rounded-full border border-slate-900/10 ring-offset-2 ${option.swatch} ${
+                  className={`h-7 w-7 cursor-pointer rounded-full border border-slate-900/10 ring-offset-2 transition-transform duration-150 hover:scale-115 motion-reduce:transition-none ${option.swatch} ${
                     option.id === theme.id ? "ring-2 ring-slate-900" : ""
                   } ${focusRing}`}
                 />
@@ -355,7 +354,7 @@ export function Sidebar({
         </div>
 
         {/* Nav Content */}
-        <div className="flex-1 overflow-y-auto px-2.5 py-2">
+        <div className="flex-1 overflow-y-auto">
           {/* Platform Admin Console Shortcut */}
           {isSuperAdmin && (
             <div className={groupClass}>

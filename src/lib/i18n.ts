@@ -15,7 +15,7 @@ const HI: Record<string, string> = {
   "Search students, staff, classes…": "विद्यार्थी, कर्मचारी, कक्षाएँ खोजें…",
   Search: "खोजें",
   Session: "सत्र",
-  "UDISE": "यूडाइस",
+  UDISE: "यूडाइस",
   Medium: "माध्यम",
   English: "अंग्रेज़ी",
   Hindi: "हिन्दी",
@@ -47,6 +47,10 @@ const HI: Record<string, string> = {
   "School Management": "विद्यालय प्रबंधन",
   "Leadership details have not been added to the school profile yet.":
     "विद्यालय प्रोफ़ाइल में अभी नेतृत्व का विवरण नहीं जोड़ा गया है।",
+  "Not added yet. Fill it in School Profile.":
+    "अभी नहीं जोड़ा गया। इसे विद्यालय प्रोफ़ाइल में भरें।",
+  Principal: "प्रधानाचार्य",
+  "Vice Principal": "उप-प्रधानाचार्य",
   "Platform Console": "प्लेटफ़ॉर्म कंसोल",
   "School Settings": "विद्यालय सेटिंग्स",
   "School Profile": "विद्यालय प्रोफ़ाइल",

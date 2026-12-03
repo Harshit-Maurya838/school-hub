@@ -104,7 +104,8 @@ export default async function SchoolSlugLayout({ children, params }: SchoolLayou
       },
     }),
     prisma.user.findMany({
-      where: { schoolId: school.id, role: "SCHOOL_ADMIN", isActive: true },
+      // The signed-in user already sees themselves at the top of the menu.
+      where: { schoolId: school.id, role: "SCHOOL_ADMIN", isActive: true, id: { not: user.id } },
       select: { name: true, email: true },
       orderBy: { createdAt: "asc" },
       take: 3,
@@ -126,6 +127,9 @@ export default async function SchoolSlugLayout({ children, params }: SchoolLayou
       email: profile.hosEmail,
       phone: formatIndianPhone(profile.hosMobile),
     });
+  } else {
+    // Empty name renders as a "fill in School Profile" placeholder.
+    management.push({ title: "Principal", name: "" });
   }
   for (const leader of (profile?.otherLeaders as OtherLeader[] | undefined) ?? []) {
     management.push({
@@ -134,6 +138,9 @@ export default async function SchoolSlugLayout({ children, params }: SchoolLayou
       email: leader.email,
       phone: formatIndianPhone(leader.mobile),
     });
+  }
+  if (!management.some((m) => m.title === "Vice Principal")) {
+    management.push({ title: "Vice Principal", name: "" });
   }
   for (const admin of schoolAdmins) {
     management.push({ title: "School Admin", name: admin.name, email: admin.email });
